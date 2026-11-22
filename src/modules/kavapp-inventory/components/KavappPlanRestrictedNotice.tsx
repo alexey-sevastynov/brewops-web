@@ -7,7 +7,11 @@ import { iconNames } from "@/shared/ui/icon/icon-name";
 import { iconColors } from "@/shared/ui/icon/icon-color";
 import { routeKeys } from "@/shared/constants/route-keys";
 
-export function KavappPlanRestrictedNotice() {
+interface KavappPlanRestrictedNoticeProps {
+    description?: string;
+}
+
+export function KavappPlanRestrictedNotice({ description }: KavappPlanRestrictedNoticeProps) {
     return (
         <div className="flex min-h-[50vh] items-center justify-center p-4">
             <div className="border-border bg-card max-w-md rounded-2xl border p-8 text-center shadow-xs">
@@ -18,8 +22,9 @@ export function KavappPlanRestrictedNotice() {
                 </div>
                 <h2 className="text-foreground text-xl font-semibold">Інтеграція з Kavapp недоступна</h2>
                 <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                    Синхронізація залишків посуду, інгредієнтів, товарів та правила сповіщень про залишки
-                    доступні на тарифах PRO та BUSINESS.
+                    {description ??
+                        "Синхронізація залишків посуду, інгредієнтів, товарів та правила сповіщень про залишки " +
+                        "доступні на тарифах PRO та BUSINESS."}
                 </p>
                 <div className="mt-6 flex justify-center">
                     <Link href={routeKeys.plan}>

@@ -12,6 +12,7 @@ export const routeKeys = {
     inventoryAudits: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/inventory-audits`,
     ownerWithdrawals: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/owner-withdrawals`,
     kavappInventory: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/kavapp-inventory`,
+    kavappPriceTracking: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/kavapp-price-tracking`,
     kavappInventoryAlertRules: (coffeeShopId: string) =>
         `/coffee-shop/${coffeeShopId}/kavapp-inventory/alert-rules`,
     dashboard: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/dashboard`,

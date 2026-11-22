@@ -9,6 +9,7 @@ export const routeLabels = {
     inventoryAudits: "Аудити інвентаризації",
     ownerWithdrawals: "Виведення коштів власника",
     kavappInventory: "Наявність товару на торговій точці",
+    kavappPriceTracking: "Собівартість на торговій точці",
     kavappInventoryAlertRules: "Правила сповіщень",
     settings: "Налаштування",
     workspaceSettings: "Робочий простір",

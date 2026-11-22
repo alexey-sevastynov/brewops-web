@@ -1,10 +1,4 @@
-export const kavappInventoryCategoryKeys = {
-    all: "all",
-    cup: "cup",
-    ingredient: "ingredient",
-    product: "product",
-    kitchen: "kitchen",
-} as const;
+import { KavappCategoryKey, kavappCategoryKeys } from "@/modules/kavapp/shared/enums/kavapp-category-key";
 
-export type KavappInventoryCategoryKey =
-    (typeof kavappInventoryCategoryKeys)[keyof typeof kavappInventoryCategoryKeys];
+export const kavappInventoryCategoryKeys = kavappCategoryKeys;
+export type KavappInventoryCategoryKey = KavappCategoryKey;

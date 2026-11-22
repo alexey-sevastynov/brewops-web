@@ -1,9 +1,4 @@
-import { KavappInventoryCategoryKey } from "@/modules/kavapp-inventory/enums/kavapp-inventory-category-key";
+import { KavappCategoryKey } from "@/modules/kavapp/shared/enums/kavapp-category-key";
+import { kavappCategoryLabels } from "@/modules/kavapp/shared/constants/kavapp-category-labels";
 
-export const kavappInventoryCategoryLabels: Record<KavappInventoryCategoryKey, string> = {
-    all: "Всі",
-    cup: "Посуд",
-    ingredient: "Інгредієнти",
-    product: "Товари",
-    kitchen: "Заготівлі",
-};
+export const kavappInventoryCategoryLabels: Record<KavappCategoryKey, string> = kavappCategoryLabels;
