@@ -33,16 +33,22 @@ export const expenseReportFormFields: ResourceField<ExpenseReport>[] = [
         name: expenseReportProps.date as keyof ExpenseReport,
         label: expenseReportLabels.date,
         type: resourceFieldTypes.date,
+        required: true,
+        visibleIf: (values) => values.type === expenseReportTypes.daily,
     },
     {
         name: expenseReportProps.validFrom as keyof ExpenseReport,
         label: expenseReportLabels.validFrom,
         type: resourceFieldTypes.date,
+        required: true,
+        visibleIf: (values) => values.type === expenseReportTypes.monthly,
     },
     {
         name: expenseReportProps.validTo as keyof ExpenseReport,
         label: expenseReportLabels.validTo,
         type: resourceFieldTypes.date,
+        required: true,
+        visibleIf: (values) => values.type === expenseReportTypes.monthly,
     },
     {
         name: expenseReportProps.description as keyof ExpenseReport,

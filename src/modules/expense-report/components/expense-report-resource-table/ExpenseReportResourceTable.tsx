@@ -13,6 +13,7 @@ import { canManageCoffeeShopResource } from "@/modules/coffee-shop/utils/coffee-
 import { expenseReportColumns } from "@/modules/expense-report/configs/expense-report-columns";
 import { expenseReportFormFields } from "@/modules/expense-report/configs/expense-report-form-fields";
 import { createExpenseReportActionsColumn } from "@/modules/expense-report/configs/expense-report-actions";
+import { expenseReportTypes } from "@/modules/expense-report/enums/expense-report-type";
 import {
     createExpenseReport,
     deleteExpenseReport,
@@ -40,6 +41,7 @@ export function ExpenseReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
             isLoading={isLoadingReports}
             columns={expenseReportColumns}
             formFields={expenseReportFormFields}
+            defaultValues={{ type: expenseReportTypes.daily }}
             createActionsColumn={
                 canManageCoffeeShopResource(coffeeShopResourcePermissions)
                     ? (onDelete, onEdit) =>

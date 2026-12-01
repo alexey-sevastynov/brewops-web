@@ -1,6 +1,7 @@
 "use client";
 
-import { useForm, DefaultValues, FieldValues } from "react-hook-form";
+import { useMemo } from "react";
+import { useForm, useWatch, DefaultValues, FieldValues } from "react-hook-form";
 import { Button } from "@/shared/ui/button/Button";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import {
@@ -16,6 +17,10 @@ import { ResourceSelectField } from "@/shared/ui/form/resource-form-modal/resour
 import { ResourceField } from "@/shared/types/resource-field";
 import { ResourceDateField } from "@/shared/ui/form/resource-form-modal/resource-form/resource-date-field/ResourceDateField";
 import { ResourcePasswordField } from "@/shared/ui/form/resource-form-modal/resource-form/resource-password-field/ResourcePasswordField";
+import {
+    getVisibleFields,
+    sanitizeFormValues,
+} from "@/shared/ui/form/resource-form-modal/resource-form/resourceForm.funcs";
 
 interface ResourceFormProps<T extends FieldValues> {
     fields: ResourceField<T>[];
@@ -38,9 +43,17 @@ export function ResourceForm<T extends FieldValues>({
         formState: { errors },
     } = useForm<T>({ defaultValues });
 
+    const formValues = useWatch({ control }) as Partial<T>;
+
+    const visibleFields = useMemo(() => getVisibleFields(fields, formValues), [fields, formValues]);
+
+    const handleFormSubmit = (data: T) => {
+        onSubmit(sanitizeFormValues(data, fields));
+    };
+
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {fields.map((field) => {
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+            {visibleFields.map((field) => {
                 if (isInputFieldType(field.type)) {
                     return (
                         <ResourceInputField
@@ -76,7 +89,12 @@ export function ResourceForm<T extends FieldValues>({
 
                 if (isDateFieldType(field.type)) {
                     return (
-                        <ResourceDateField key={field.name} field={field} control={control} errors={errors} />
+                        <ResourceDateField
+                            key={field.name}
+                            field={field}
+                            control={control}
+                            errors={errors}
+                        />
                     );
                 }
 

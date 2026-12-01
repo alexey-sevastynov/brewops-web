@@ -14,4 +14,5 @@ export interface ResourceField<T extends FieldValues> {
     highlightDates?: Date[];
     fromYear?: number;
     toYear?: number;
+    visibleIf?: (values: Partial<T>) => boolean;
 }

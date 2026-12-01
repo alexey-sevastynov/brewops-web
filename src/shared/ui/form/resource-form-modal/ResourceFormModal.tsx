@@ -67,7 +67,7 @@ export function ResourceFormModal<T extends FieldValues>({
                     fields={fields}
                     defaultValues={defaultValues}
                     onSubmit={(data) =>
-                        executeFormSubmit(data, formMode, onSubmit, closeModal, defaultValues)
+                        executeFormSubmit(data, formMode, onSubmit, closeModal, defaultValues, fields)
                     }
                     loading={loading}
                 />
