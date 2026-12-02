@@ -1,15 +1,19 @@
 import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { ResourceField } from "@/shared/types/resource-field";
+import { getCurrentYear } from "@/shared/utils/date";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 import { coffeeShopProps } from "@/modules/coffee-shop/constants/coffee-shop-props";
 import { coffeeShopLabels } from "@/modules/coffee-shop/constants/coffee-shop-labels";
 import { worspacePlanNames } from "@/modules/workspace/constants/workspace-plan-names";
+
+const minCoffeeShopWorkYear = 2015;
 
 export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<CoffeeShop>[] {
     const proNotice = isFreePlan ? ` (${worspacePlanNames.pro})` : "";
     const proPlaceholder = isFreePlan
         ? `Доступно на тарифі ${worspacePlanNames.pro} / ${worspacePlanNames.business}`
         : undefined;
+    const maxCoffeeShopWorkYear = getCurrentYear() + 1;
 
     return [
         {
@@ -27,6 +31,25 @@ export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<Coffe
             name: coffeeShopProps.description as keyof CoffeeShop,
             label: coffeeShopLabels.description,
             type: resourceFieldTypes.text,
+        },
+        {
+            name: coffeeShopProps.workStartDate as keyof CoffeeShop,
+            label: coffeeShopLabels.workStartDate,
+            type: resourceFieldTypes.date,
+            fromYear: minCoffeeShopWorkYear,
+            toYear: maxCoffeeShopWorkYear,
+        },
+        {
+            name: coffeeShopProps.workEndDate as keyof CoffeeShop,
+            label: coffeeShopLabels.workEndDate,
+            type: resourceFieldTypes.date,
+            fromYear: minCoffeeShopWorkYear,
+            toYear: maxCoffeeShopWorkYear,
+        },
+        {
+            name: coffeeShopProps.isActive as keyof CoffeeShop,
+            label: coffeeShopLabels.isActive,
+            type: resourceFieldTypes.checkbox,
         },
         {
             name: coffeeShopProps.telegramChatId as keyof CoffeeShop,

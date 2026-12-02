@@ -16,9 +16,10 @@ import {
     updateCoffeeShop,
     deleteCoffeeShop,
 } from "@/modules/coffee-shop/model/coffee-shop-thunks";
+import { getTodayDate } from "@/shared/utils/date";
+import { canCreateCoffeeShop } from "@/modules/coffee-shop/utils/coffee-shop-permissions";
 import { selectCurrentWorkspace } from "@/modules/workspace/model/workspace-selectors";
-import { isFreePlan, isOwnerRole } from "@/modules/workspace/utils/guards";
-import { Workspace } from "@/modules/workspace/types/workspace";
+import { isFreePlan } from "@/modules/workspace/utils/guards";
 
 interface CoffeeShopResourceTableProps {
     title?: string;
@@ -69,7 +70,7 @@ export function CoffeeShopResourceTable({ title = "Кавʼярні" }: CoffeeSh
                 createActionsColumn={(_, onEdit) =>
                     createCoffeeShopActionsColumn((id) => setDeletingShopId(id), onEdit)
                 }
-                defaultValues={{ isActive: true }}
+                defaultValues={{ isActive: true, workStartDate: getTodayDate() }}
                 addButtonLabel={canCreateCoffeeShop(currentWorkspace) ? "Додати кавʼярню" : undefined}
                 createTitle="Створити кавʼярню"
                 editTitle="Редагувати кавʼярню"
@@ -110,10 +111,4 @@ export function CoffeeShopResourceTable({ title = "Кавʼярні" }: CoffeeSh
 
 function findCoffeeShopById(coffeeShops: CoffeeShop[], coffeeShopId: string | null) {
     return coffeeShops.find((coffeeShop) => coffeeShop._id === coffeeShopId);
-}
-
-function canCreateCoffeeShop(workspace?: Workspace) {
-    if (!workspace) return false;
-
-    return workspace.isOwner || isOwnerRole(workspace.role);
 }

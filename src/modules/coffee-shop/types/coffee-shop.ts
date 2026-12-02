@@ -15,10 +15,20 @@ interface CoffeeShopMyAccess {
     isOwner: boolean;
 }
 
+export interface CoffeeShopStats {
+    activeEmployeesCount: number;
+    workingDaysCount: number;
+    reportsCount: number;
+    lastReportDate: string | null;
+}
+
 export interface CoffeeShop extends WithObjectId, EntityTimestamps {
     name: string;
     workspaceId: string;
     isActive: boolean;
+    workStartDate?: string;
+    workEndDate?: string;
+    stats?: CoffeeShopStats;
     myAccess?: CoffeeShopMyAccess;
     description?: string;
     address?: string;

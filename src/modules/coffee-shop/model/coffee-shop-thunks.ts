@@ -6,7 +6,20 @@ import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 
 type CoffeeShopInput = Pick<CoffeeShop, "name"> &
-    Partial<Pick<CoffeeShop, "address" | "description" | "kavappEmail" | "kavappPassword" | "kavappPointId">>;
+    Partial<
+        Pick<
+            CoffeeShop,
+            | "address"
+            | "description"
+            | "isActive"
+            | "workStartDate"
+            | "workEndDate"
+            | "telegramChatId"
+            | "kavappEmail"
+            | "kavappPassword"
+            | "kavappPointId"
+        >
+    >;
 
 export const getCoffeeShops = createAsyncThunk<CoffeeShop[], string, WithRejectValue>(
     "coffeeShop/getCoffeeShops",

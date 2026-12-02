@@ -60,6 +60,8 @@ export const iconNames = {
     store: "store",
     mapPin: "mapPin",
     shieldAlert: "shieldAlert",
+    clock: "clock",
+    fileText: "fileText",
 } as const;
 
 export type IconName = (typeof iconNames)[keyof typeof iconNames];

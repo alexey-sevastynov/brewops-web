@@ -100,6 +100,7 @@ const coffeeShopSlice = createSlice({
                     state.coffeeShops[index] = {
                         ...state.coffeeShops[index],
                         ...action.payload,
+                        stats: action.payload.stats ?? state.coffeeShops[index].stats,
                         myAccess: action.payload.myAccess ?? state.coffeeShops[index].myAccess,
                         workspace: action.payload.workspace ?? state.coffeeShops[index].workspace,
                     };
