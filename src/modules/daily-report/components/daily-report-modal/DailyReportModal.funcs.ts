@@ -31,11 +31,13 @@ export function getSubmitButtonLabel(isEdit: boolean): string {
     return isEdit ? "Зберегти" : "Створити";
 }
 
-export function getEmployeeSelectOptions(employees: Employee[]) {
-    return employees.map((emp) => ({
-        value: emp._id,
-        label: emp.name,
-    }));
+export function getEmployeeSelectOptions(employees: Employee[], selectedEmployeeId?: string) {
+    return employees
+        .filter((emp) => emp.isActive || emp._id === selectedEmployeeId)
+        .map((emp) => ({
+            value: emp._id,
+            label: emp.name,
+        }));
 }
 
 export function getInitialFormData(reportToEdit?: DailyReport): Partial<DailyReport> {
@@ -177,7 +179,14 @@ export function useDailyReportModal({
 
     const isEdit = Boolean(reportToEdit);
     const canSyncKavapp = hasKavappIntegration(coffeeShop);
-    const employeeOptions = useMemo(() => getEmployeeSelectOptions(employees), [employees]);
+    const selectedEmployeeId =
+        typeof reportToEdit?.employee === "string"
+            ? reportToEdit.employee
+            : (reportToEdit?.employee as Employee | undefined)?._id;
+    const employeeOptions = useMemo(
+        () => getEmployeeSelectOptions(employees, selectedEmployeeId),
+        [employees, selectedEmployeeId],
+    );
 
     useEffect(() => {
         if (open) {

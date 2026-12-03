@@ -17,7 +17,7 @@ export function useDailyReportFormFields({ coffeeShopId }: WithCoffeeShopId) {
     }, [dispatch]);
 
     const employeeOptions = useMemo(() => {
-        return employees.map((e) => ({ value: e._id, label: e.name }));
+        return employees.filter((e) => e.isActive).map((e) => ({ value: e._id, label: e.name }));
     }, [employees]);
 
     const highlightDates = useMemo(() => {
