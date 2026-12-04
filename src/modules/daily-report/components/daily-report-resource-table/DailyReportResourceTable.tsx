@@ -8,7 +8,7 @@ import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { Button } from "@/shared/ui/button/Button";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
-import { dailyReportColumns } from "@/modules/daily-report/configs/daily-report-columns";
+import { createDailyReportColumns } from "@/modules/daily-report/configs/daily-report-columns";
 import { createDailyReportActionsColumn } from "@/modules/daily-report/configs/daily-report-actions";
 import { useCoffeeShopResourcePermissions } from "@/modules/coffee-shop/hooks/use-coffee-shop-resource-permissions";
 import { resourceNames } from "@/shared/constants/resource-names";
@@ -16,6 +16,7 @@ import { deleteDailyReport, getAllDailyReports } from "@/modules/daily-report/mo
 import { routeLabels } from "@/shared/constants/route-labels";
 import { canManageCoffeeShopResource } from "@/modules/coffee-shop/utils/coffee-shop-permissions";
 import { DailyReportModal } from "@/modules/daily-report/components/daily-report-modal/DailyReportModal";
+import { DailyReportDescriptionModal } from "@/modules/daily-report/components/daily-report-description-modal/DailyReportDescriptionModal";
 
 export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
     const dispatch = useAppDispatch();
@@ -28,6 +29,9 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingReport, setEditingReport] = useState<DailyReport | undefined>(undefined);
+    const [previewingReport, setPreviewingReport] = useState<DailyReport | undefined>(undefined);
+
+    const columns = useMemo(() => createDailyReportColumns(setPreviewingReport), []);
 
     useEffect(() => {
         dispatch(getAllDailyReports(coffeeShopId));
@@ -53,7 +57,7 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 title={routeLabels.dailyReports}
                 data={reports}
                 isLoading={isLoadingReports}
-                columns={dailyReportColumns}
+                columns={columns}
                 createActionsColumn={
                     canManageCoffeeShopResource(coffeeShopResourcePermissions)
                         ? (onDelete) =>
@@ -88,6 +92,12 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 coffeeShopId={coffeeShopId}
                 reportToEdit={editingReport}
                 highlightDates={highlightDates}
+            />
+
+            <DailyReportDescriptionModal
+                report={previewingReport}
+                onClose={() => setPreviewingReport(undefined)}
+                onEdit={coffeeShopResourcePermissions.canWrite ? handleEditClick : undefined}
             />
         </>
     );

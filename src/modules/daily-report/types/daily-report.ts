@@ -9,6 +9,7 @@ export interface DailyReport<TEmployee = string> extends WithObjectId, EntityTim
     costOfGoods: number;
     productWriteOffs: number;
     employeeBonus?: number;
+    description?: string;
     employeeTotalSalary?: number;
     acquiringFee?: number;
     totalRevenue?: number;

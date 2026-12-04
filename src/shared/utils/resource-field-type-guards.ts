@@ -19,3 +19,7 @@ export function isDateFieldType(type: ResourceFieldType) {
 export function isPasswordFieldType(type: ResourceFieldType) {
     return type === resourceFieldTypes.password;
 }
+
+export function isTextareaFieldType(type: ResourceFieldType) {
+    return type === resourceFieldTypes.textarea;
+}

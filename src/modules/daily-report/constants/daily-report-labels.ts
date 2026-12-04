@@ -9,6 +9,7 @@ export const dailyReportLabels: Record<keyof DailyReport, string> = {
     costOfGoods: "Собівартість",
     productWriteOffs: "Списання продуктів",
     employeeBonus: "Бонус працівника",
+    description: "Опис дня",
     employeeTotalSalary: "Загальна зарплата працівника",
     acquiringFee: "Комісія еквайрингу",
     totalRevenue: "Загальна виручка",

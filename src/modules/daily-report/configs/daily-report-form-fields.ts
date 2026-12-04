@@ -3,6 +3,10 @@ import { ResourceField } from "@/shared/types/resource-field";
 import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { dailyReportLabels } from "@/modules/daily-report/constants/daily-report-labels";
 import { dailyReportProps } from "@/modules/daily-report/constants/daily-report-props";
+import {
+    dailyReportDescriptionMaxLength,
+    dailyReportDescriptionPlaceholder,
+} from "@/modules/daily-report/constants/daily-report";
 
 export const dailyReportFormFields: ResourceField<DailyReport>[] = [
     {
@@ -44,5 +48,12 @@ export const dailyReportFormFields: ResourceField<DailyReport>[] = [
         name: dailyReportProps.employeeBonus as keyof DailyReport,
         label: dailyReportLabels.employeeBonus,
         type: resourceFieldTypes.number,
+    },
+    {
+        name: dailyReportProps.description as keyof DailyReport,
+        label: dailyReportLabels.description,
+        type: resourceFieldTypes.textarea,
+        maxLength: dailyReportDescriptionMaxLength,
+        placeholder: dailyReportDescriptionPlaceholder,
     },
 ];

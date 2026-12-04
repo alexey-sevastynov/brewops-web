@@ -44,6 +44,7 @@ export function getInitialFormData(reportToEdit?: DailyReport): Partial<DailyRep
     if (!reportToEdit) {
         return {
             date: getTodayDate(),
+            description: "",
         };
     }
 
@@ -55,7 +56,22 @@ export function getInitialFormData(reportToEdit?: DailyReport): Partial<DailyRep
         costOfGoods: reportToEdit.costOfGoods,
         productWriteOffs: reportToEdit.productWriteOffs,
         employeeBonus: reportToEdit.employeeBonus,
+        description: reportToEdit.description ?? "",
     };
+}
+
+function normalizeReportDescription(description?: string, isEdit = false): string | undefined {
+    if (description === undefined) {
+        return undefined;
+    }
+
+    const normalizedLineEndings = description.replace(/\r\n/g, "\n");
+
+    if (normalizedLineEndings.trim().length > 0) {
+        return normalizedLineEndings;
+    }
+
+    return isEdit ? "" : undefined;
 }
 
 interface ExecuteKavappSyncParams {
@@ -132,6 +148,7 @@ export async function executeReportSubmit({
             costOfGoods: Number(values.costOfGoods),
             productWriteOffs: Number(values.productWriteOffs),
             employeeBonus: values.employeeBonus ? Number(values.employeeBonus) : 0,
+            description: normalizeReportDescription(values.description, Boolean(reportToEdit)),
         };
 
         if (reportToEdit) {

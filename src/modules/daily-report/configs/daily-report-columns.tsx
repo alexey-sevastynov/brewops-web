@@ -12,8 +12,10 @@ import {
 import { CurrencyCell } from "@/shared/ui/table/table-body/table-row/currency-cell/CurrencyCell";
 import { PercentCell } from "@/shared/ui/table/table-body/table-row/percent-cell/PercentCell";
 import { CurrencyFooterCell } from "@/shared/ui/table/table-footer/currency-footer-cell/CurrencyFooterCell";
+import { VoidFunc } from "@/shared/types/getter-setter-functions";
+import { DailyReportDescriptionCell } from "@/modules/daily-report/components/daily-report-resource-table/DailyReportDescriptionCell";
 
-export const dailyReportColumns: ColumnDef<DailyReport>[] = [
+const baseDailyReportColumns: ColumnDef<DailyReport>[] = [
     createDateTableColumn<DailyReport>({
         accessorKey: dailyReportProps.date,
         accessorFn: (row) => new Date(row.date),
@@ -173,6 +175,9 @@ export const dailyReportColumns: ColumnDef<DailyReport>[] = [
             filterable: false,
         },
     }),
+];
+
+const timestampDailyReportColumns: ColumnDef<DailyReport>[] = [
     createDateTableColumn<DailyReport>({
         accessorKey: dailyReportProps.createdAt,
         header: dailyReportLabels.createdAt,
@@ -183,3 +188,32 @@ export const dailyReportColumns: ColumnDef<DailyReport>[] = [
         header: dailyReportLabels.updatedAt,
     }),
 ];
+
+function createDescriptionColumn(onDescriptionPreview?: VoidFunc<DailyReport>): ColumnDef<DailyReport> {
+    return createTableColumn<DailyReport>({
+        accessorKey: dailyReportProps.description,
+        header: dailyReportLabels.description,
+        cell: (cellInfo) => (
+            <DailyReportDescriptionCell cellInfo={cellInfo} onPreview={onDescriptionPreview} />
+        ),
+        size: 220,
+        meta: {
+            label: dailyReportLabels.description,
+            resourceFieldType: resourceFieldTypes.text,
+            filterable: true,
+            exportFormatter: (value) => (value ? String(value) : ""),
+        },
+    });
+}
+
+export function createDailyReportColumns(
+    onDescriptionPreview?: VoidFunc<DailyReport>,
+): ColumnDef<DailyReport>[] {
+    return [
+        ...baseDailyReportColumns,
+        createDescriptionColumn(onDescriptionPreview),
+        ...timestampDailyReportColumns,
+    ];
+}
+
+export const dailyReportColumns: ColumnDef<DailyReport>[] = createDailyReportColumns();
