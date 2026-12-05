@@ -3,7 +3,7 @@
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
 import { dailyReportLabels } from "@/modules/daily-report/constants/daily-report-labels";
 import { Employee } from "@/modules/employee/types/employee";
-import { VoidFunc, VoidFuncNoParam } from "@/shared/types/getter-setter-functions";
+import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import { formatDateToLongDate } from "@/shared/utils/date";
 import { ModalWindow } from "@/shared/ui/modal-window/ModalWindow";
 import { Button } from "@/shared/ui/button/Button";
@@ -11,8 +11,9 @@ import { buttonVariantKeys } from "@/shared/ui/button/button-variant-keys";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 
 interface DailyReportDescriptionModalProps {
+    open: boolean;
+    onOpenChange: VoidFunc<boolean>;
     report?: DailyReport;
-    onClose: VoidFuncNoParam;
     onEdit?: VoidFunc<DailyReport>;
 }
 
@@ -25,20 +26,23 @@ function getModalSubtitle(report?: DailyReport): string | undefined {
     return employee?.name ? `${dateLabel} • ${employee.name}` : dateLabel;
 }
 
-export function DailyReportDescriptionModal({ report, onClose, onEdit }: DailyReportDescriptionModalProps) {
+export function DailyReportDescriptionModal({
+    open,
+    onOpenChange,
+    report,
+    onEdit,
+}: DailyReportDescriptionModalProps) {
     const handleEditClick = () => {
         if (!report || !onEdit) return;
 
-        onClose();
+        onOpenChange(false);
         onEdit(report);
     };
 
     return (
         <ModalWindow
-            open={Boolean(report)}
-            onOpenChange={(isOpen) => {
-                if (!isOpen) onClose();
-            }}
+            open={open}
+            onOpenChange={onOpenChange}
             title={dailyReportLabels.description}
             description={getModalSubtitle(report)}
             size="md"
@@ -48,7 +52,7 @@ export function DailyReportDescriptionModal({ report, onClose, onEdit }: DailyRe
                         type="button"
                         variant={buttonVariantKeys.secondary}
                         text="Закрити"
-                        onClick={onClose}
+                        onClick={() => onOpenChange(false)}
                     />
                     {onEdit && report && (
                         <Button

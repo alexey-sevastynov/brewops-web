@@ -18,24 +18,11 @@ import { canManageCoffeeShopResource } from "@/modules/coffee-shop/utils/coffee-
 import { DailyReportModal } from "@/modules/daily-report/components/daily-report-modal/DailyReportModal";
 import { DailyReportDescriptionModal } from "@/modules/daily-report/components/daily-report-description-modal/DailyReportDescriptionModal";
 
-export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
-    const dispatch = useAppDispatch();
-    const reports = useAppSelector((state) => state.dailyReport.data);
-    const isLoadingReports = useAppSelector((state) => state.dailyReport.loading);
-    const coffeeShopResourcePermissions = useCoffeeShopResourcePermissions(
-        coffeeShopId,
-        resourceNames.dailyReports,
-    );
-
+function useDailyReportTableModals() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingReport, setEditingReport] = useState<DailyReport | undefined>(undefined);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewingReport, setPreviewingReport] = useState<DailyReport | undefined>(undefined);
-
-    const columns = useMemo(() => createDailyReportColumns(setPreviewingReport), []);
-
-    useEffect(() => {
-        dispatch(getAllDailyReports(coffeeShopId));
-    }, [dispatch, coffeeShopId]);
 
     const handleCreateClick = () => {
         setEditingReport(undefined);
@@ -47,9 +34,44 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
         setIsModalOpen(true);
     };
 
-    const highlightDates = useMemo(() => {
-        return reports.map((report) => new Date(report.date));
-    }, [reports]);
+    const handlePreviewClick = (report: DailyReport) => {
+        setPreviewingReport(report);
+        setIsPreviewOpen(true);
+    };
+
+    return {
+        isModalOpen,
+        setIsModalOpen,
+        editingReport,
+        isPreviewOpen,
+        setIsPreviewOpen,
+        previewingReport,
+        handleCreateClick,
+        handleEditClick,
+        handlePreviewClick,
+    };
+}
+
+export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
+    const dispatch = useAppDispatch();
+    const reports = useAppSelector((state) => state.dailyReport.data);
+    const isLoadingReports = useAppSelector((state) => state.dailyReport.loading);
+    const coffeeShopResourcePermissions = useCoffeeShopResourcePermissions(
+        coffeeShopId,
+        resourceNames.dailyReports,
+    );
+    const modals = useDailyReportTableModals();
+
+    const columns = useMemo(
+        () => createDailyReportColumns(modals.handlePreviewClick),
+        [modals.handlePreviewClick],
+    );
+
+    useEffect(() => {
+        dispatch(getAllDailyReports(coffeeShopId));
+    }, [dispatch, coffeeShopId]);
+
+    const highlightDates = useMemo(() => reports.map((report) => new Date(report.date)), [reports]);
 
     return (
         <>
@@ -61,7 +83,7 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 createActionsColumn={
                     canManageCoffeeShopResource(coffeeShopResourcePermissions)
                         ? (onDelete) =>
-                              createDailyReportActionsColumn(onDelete, handleEditClick, {
+                              createDailyReportActionsColumn(onDelete, modals.handleEditClick, {
                                   canWrite: coffeeShopResourcePermissions.canWrite,
                                   canDelete: coffeeShopResourcePermissions.canDelete,
                               })
@@ -82,22 +104,23 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 stickyHeader={true}
             >
                 {coffeeShopResourcePermissions.canWrite && (
-                    <Button iconName={iconNames.plus} text="Додати звіт" onClick={handleCreateClick} />
+                    <Button iconName={iconNames.plus} text="Додати звіт" onClick={modals.handleCreateClick} />
                 )}
             </ResourceTable>
 
             <DailyReportModal
-                open={isModalOpen}
-                onOpenChange={setIsModalOpen}
+                open={modals.isModalOpen}
+                onOpenChange={modals.setIsModalOpen}
                 coffeeShopId={coffeeShopId}
-                reportToEdit={editingReport}
+                reportToEdit={modals.editingReport}
                 highlightDates={highlightDates}
             />
 
             <DailyReportDescriptionModal
-                report={previewingReport}
-                onClose={() => setPreviewingReport(undefined)}
-                onEdit={coffeeShopResourcePermissions.canWrite ? handleEditClick : undefined}
+                open={modals.isPreviewOpen}
+                onOpenChange={modals.setIsPreviewOpen}
+                report={modals.previewingReport}
+                onEdit={coffeeShopResourcePermissions.canWrite ? modals.handleEditClick : undefined}
             />
         </>
     );

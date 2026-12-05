@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
-import { RangeDatePicker } from "@/shared/ui/date-picker/RangeDatePicker";
 import { DateRange } from "@/shared/types/date-range/date-range-type";
 import { initializeDateRangeFromDailyReports } from "@/modules/statistics/components/page/coffeeShopStatistics.funcs";
 import { LoadingIndicator } from "@/shared/ui/loading-indicator/LoadingIndicator";
@@ -14,6 +13,7 @@ import { getAllEmployees } from "@/modules/employee/model/employee-thunks";
 import { getAllDailyReports } from "@/modules/daily-report/model/daily-report-thunks";
 import { getCoffeeShopStatistics } from "@/modules/statistics/model/statistics-thunks";
 import { StatisticsDashboard } from "@/modules/statistics/components/page/statistics-dashboard/StatisticsDashboard";
+import { StatisticsPeriodControls } from "@/modules/statistics/components/page/daily-notes/StatisticsPeriodControls";
 
 export function CoffeeShopStatistics({ coffeeShopId }: WithCoffeeShopId) {
     const dispatch = useAppDispatch();
@@ -58,11 +58,12 @@ export function CoffeeShopStatistics({ coffeeShopId }: WithCoffeeShopId) {
                 {isInitialLoading ? (
                     <LoadingIndicator text="Завантаження звітів..." />
                 ) : (
-                    <RangeDatePicker
-                        value={dateRange}
-                        onChange={setDateRange}
+                    <StatisticsPeriodControls
+                        dateRange={dateRange}
+                        onDateRangeChange={setDateRange}
                         highlightDates={highlightDates}
-                        className="max-w-sm"
+                        dailyReports={dailyReports}
+                        isNotesReady={!dailyReportLoading && !statisticsLoading}
                     />
                 )}
             </div>
