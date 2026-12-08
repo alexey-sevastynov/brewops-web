@@ -29,6 +29,7 @@ import {
     getResourceTableColumns,
 } from "@/shared/ui/resource-table/ResourceTable.funcs";
 import { defaultTablePageSize } from "@/shared/lib/react-table/constants";
+import { TableExportFormat } from "@/shared/lib/react-table/export/table-export-format";
 
 interface ResourceTableProps<T extends FieldValues> {
     title: string;
@@ -53,6 +54,7 @@ interface ResourceTableProps<T extends FieldValues> {
     children?: React.ReactNode;
     showPagination?: boolean;
     showExport?: boolean;
+    exportFormats?: TableExportFormat[];
     showFilters?: boolean;
     showColumnVisibility?: boolean;
 }
@@ -77,6 +79,7 @@ export function ResourceTable<T extends FieldValues>({
     children,
     showPagination = true,
     showExport = true,
+    exportFormats,
     showFilters = true,
     showColumnVisibility = true,
 }: ResourceTableProps<T>) {
@@ -123,6 +126,7 @@ export function ResourceTable<T extends FieldValues>({
             <TableToolbox
                 reactTable={reactTable}
                 showExport={showExport}
+                exportFormats={exportFormats}
                 showFilters={showFilters}
                 showColumnVisibility={showColumnVisibility}
             >

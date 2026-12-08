@@ -129,6 +129,7 @@ export const createWorkspaceMemberColumns = (
     coffeeShopMap?: Record<string, string>,
 ): ColumnDef<WorkspaceMember>[] => [
     createTableColumn<WorkspaceMember>({
+        id: "userName",
         accessorFn: (row) => {
             const user = row.userId;
             return [user.firstName, user.lastName].filter(Boolean).join(" ") || user.userName;
@@ -156,6 +157,7 @@ export const createWorkspaceMemberColumns = (
         },
     }),
     createTableColumn<WorkspaceMember>({
+        id: "email",
         accessorFn: (row) => row.userId.email,
         header: workspaceMemberLabels.email,
         meta: {

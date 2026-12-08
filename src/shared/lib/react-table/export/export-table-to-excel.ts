@@ -4,6 +4,11 @@ import { Column, Table } from "@tanstack/react-table";
 import { formatDateToShortDate } from "@/shared/utils/date";
 import { stringifyJSON } from "@/shared/utils/json";
 import { isBoolean, isDate, isObject, isString } from "@/shared/utils/guards";
+import {
+    defaultExcludedExportColumns,
+    getExportColumns,
+    getExportRows,
+} from "@/shared/lib/react-table/export/table-export-data";
 
 interface ExportTableToExcelOptions<TData> {
     table: Table<TData>;
@@ -16,7 +21,7 @@ export async function exportTableToExcel<TData>({
     table,
     fileName,
     sheetName = "Sheet1",
-    excludedColumns = [],
+    excludedColumns = defaultExcludedExportColumns,
 }: ExportTableToExcelOptions<TData>) {
     const workbook = createWorkbook();
     const worksheet = workbook.addWorksheet(sheetName);
@@ -34,12 +39,6 @@ function createWorkbook() {
     return new ExcelJS.Workbook();
 }
 
-function getExportColumns<TData>(table: Table<TData>, excludedColumns: string[]) {
-    return table
-        .getVisibleLeafColumns()
-        .filter((column) => column.getIsVisible() && !excludedColumns.includes(column.id));
-}
-
 function configureWorksheetColumns<TData>(worksheet: ExcelJS.Worksheet, columns: Column<TData>[]) {
     worksheet.columns = columns.map((column) => ({
         header: column.columnDef.meta?.label ?? column.id,
@@ -52,7 +51,7 @@ function addWorksheetRows<TData>(
     table: Table<TData>,
     columns: Column<TData>[],
 ) {
-    table.getSortedRowModel().rows.forEach((row) => {
+    getExportRows(table).forEach((row) => {
         const values: Record<string, unknown> = {};
 
         columns.forEach((column) => {

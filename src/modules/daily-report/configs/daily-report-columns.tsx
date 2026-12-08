@@ -23,6 +23,7 @@ const baseDailyReportColumns: ColumnDef<DailyReport>[] = [
         filterable: true,
     }),
     createTableColumn<DailyReport>({
+        id: dailyReportProps.employee,
         accessorFn: (row: DailyReport) => {
             const emp = row.employee as unknown as Employee;
 
