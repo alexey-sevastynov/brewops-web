@@ -8,6 +8,7 @@ export interface TableConfig<TData> {
     enableResizing?: boolean;
     enableTableFooter?: boolean;
     stickyHeader?: boolean;
+    preventSwipeBack?: boolean;
     noDataMessage?: string;
     onRowClick?: VoidFunc<TData>;
 }
@@ -20,5 +21,6 @@ export function createTableConfig<TData>(tableConfig: TableConfig<TData>) {
         enableResizing: tableConfig.enableResizing ?? true,
         enableTableFooter: tableConfig.enableTableFooter ?? true,
         stickyHeader: tableConfig.stickyHeader ?? true,
+        preventSwipeBack: tableConfig.preventSwipeBack ?? true,
     };
 }

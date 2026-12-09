@@ -23,6 +23,7 @@ interface ResourceFormModalProps<T extends FieldValues> {
     editTitle?: string;
     addButtonLabel?: string;
     loading?: boolean;
+    preventSwipeBack?: boolean;
 }
 
 export function ResourceFormModal<T extends FieldValues>({
@@ -35,6 +36,7 @@ export function ResourceFormModal<T extends FieldValues>({
     editTitle = "Редагування",
     addButtonLabel = "Додати",
     loading,
+    preventSwipeBack = true,
 }: ResourceFormModalProps<T>) {
     const [internalOpen, setInternalOpen] = useState(false);
     const isOpen = isEditMode(formMode) || internalOpen;
@@ -62,6 +64,7 @@ export function ResourceFormModal<T extends FieldValues>({
                 title={isEditMode(formMode) ? editTitle : createTitle}
                 size="md"
                 closeOnOutsideClick={false}
+                preventSwipeBack={preventSwipeBack}
             >
                 <ResourceForm<T>
                     fields={fields}

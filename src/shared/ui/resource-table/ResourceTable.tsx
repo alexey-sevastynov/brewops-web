@@ -57,6 +57,7 @@ interface ResourceTableProps<T extends FieldValues> {
     exportFormats?: TableExportFormat[];
     showFilters?: boolean;
     showColumnVisibility?: boolean;
+    preventSwipeBack?: boolean;
 }
 
 export function ResourceTable<T extends FieldValues>({
@@ -82,6 +83,7 @@ export function ResourceTable<T extends FieldValues>({
     exportFormats,
     showFilters = true,
     showColumnVisibility = true,
+    preventSwipeBack = true,
 }: ResourceTableProps<T>) {
     const resourceTable = useResourceTable<T>();
 
@@ -142,6 +144,7 @@ export function ResourceTable<T extends FieldValues>({
                         createTitle={createTitle}
                         defaultValues={defaultValues}
                         loading={resourceTable.crud.isCreating}
+                        preventSwipeBack={preventSwipeBack}
                     />
                 )}
             </TableToolbox>
@@ -166,6 +169,7 @@ export function ResourceTable<T extends FieldValues>({
                     }
                     description={deleteConfirmDescription}
                     loading={resourceTable.crud.isDeleting}
+                    preventSwipeBack={preventSwipeBack}
                 />
             )}
             {formFields && onUpdate && resourceTable.crud.editingItem && (
@@ -184,6 +188,7 @@ export function ResourceTable<T extends FieldValues>({
                     editTitle={editTitle}
                     defaultValues={resourceTable.crud.editingItem as DefaultValues<T>}
                     loading={resourceTable.crud.isUpdating}
+                    preventSwipeBack={preventSwipeBack}
                 />
             )}
             <Table
@@ -192,6 +197,7 @@ export function ResourceTable<T extends FieldValues>({
                     isLoading: isLoading ?? false,
                     noDataMessage: "Немає даних для відображення",
                     stickyHeader,
+                    preventSwipeBack,
                 })}
             />
             {showPagination && (

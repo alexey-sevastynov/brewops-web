@@ -35,6 +35,7 @@ export function Table<TData>({ config }: TableProps<TData>) {
             <div
                 className={cn(
                     "bg-background w-full overflow-auto shadow-xs",
+                    config.preventSwipeBack && "overscroll-x-none",
                     config.stickyHeader
                         ? "border-border rounded-b-lg border-x border-b"
                         : "border-border rounded-lg border",

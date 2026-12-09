@@ -10,6 +10,7 @@ interface DeleteConfirmModalProps {
     description: string;
     bodyText?: string;
     loading?: boolean;
+    preventSwipeBack?: boolean;
 }
 
 export function DeleteConfirmModal({
@@ -19,6 +20,7 @@ export function DeleteConfirmModal({
     description,
     bodyText = "Натискаючи кнопку \"Так\", ви видаляєте цей запис з системи. Його не можна буде відновити.",
     loading,
+    preventSwipeBack = true,
 }: DeleteConfirmModalProps) {
     return (
         <ModalWindow
@@ -27,6 +29,7 @@ export function DeleteConfirmModal({
             title="Підтвердження видалення"
             description={description}
             size="sm"
+            preventSwipeBack={preventSwipeBack}
             footer={
                 <>
                     <Button

@@ -5,6 +5,7 @@ import { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import { ModalWindowSize, modalWindowSizes } from "@/shared/ui/modal-window/modal-window-size";
+import { usePreventSwipeBack } from "@/shared/ui/modal-window/use-prevent-swipe-back";
 import { Icon } from "@/shared/ui/icon/Icon";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 
@@ -17,6 +18,7 @@ interface ModalWindowProps {
     footer?: ReactNode;
     size?: ModalWindowSize;
     closeOnOutsideClick?: boolean;
+    preventSwipeBack?: boolean;
 }
 
 const sizeClasses: Record<ModalWindowSize, string> = {
@@ -58,8 +60,11 @@ export function ModalWindow({
     footer,
     size = modalWindowSizes.md,
     closeOnOutsideClick = true,
+    preventSwipeBack = true,
 }: ModalWindowProps) {
     const hasHeader = Boolean(title || description);
+
+    usePreventSwipeBack(open && preventSwipeBack);
 
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
