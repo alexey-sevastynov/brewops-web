@@ -22,6 +22,20 @@ export function getCurrentYear() {
     return new Date().getFullYear();
 }
 
+export function getYearWithOffset(offset = 0, base: number | Date = getCurrentYear()) {
+    if (!Number.isInteger(offset)) {
+        throw new Error(`getYearWithOffset received invalid offset: ${offset}`);
+    }
+
+    const baseYear = base instanceof Date ? base.getFullYear() : base;
+
+    if (!Number.isInteger(baseYear)) {
+        throw new Error(`getYearWithOffset received invalid base: ${base}`);
+    }
+
+    return baseYear + offset;
+}
+
 export function isDateInRange(date: Date | null, dateRange: DateRange) {
     if (!dateRange.from && !dateRange.to) return true;
 

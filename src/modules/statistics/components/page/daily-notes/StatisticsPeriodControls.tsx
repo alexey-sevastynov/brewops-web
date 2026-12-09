@@ -16,6 +16,7 @@ import { buttonVariantKeys } from "@/shared/ui/button/button-variant-keys";
 import { RangeDatePicker } from "@/shared/ui/date-picker/RangeDatePicker";
 import { iconColors } from "@/shared/ui/icon/icon-color";
 import { iconNames } from "@/shared/ui/icon/icon-name";
+import { getYearWithOffset } from "@/shared/utils/date";
 
 interface StatisticsPeriodControlsProps {
     dateRange: DateRange;
@@ -62,6 +63,7 @@ export function StatisticsPeriodControls({
                 <RangeDatePicker
                     value={dateRange}
                     onChange={onDateRangeChange}
+                    toYear={getYearWithOffset(1)}
                     highlightDates={highlightDates}
                     className="max-w-sm"
                 />

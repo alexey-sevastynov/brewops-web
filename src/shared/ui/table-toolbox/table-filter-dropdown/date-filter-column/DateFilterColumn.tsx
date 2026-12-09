@@ -3,6 +3,7 @@ import { Text } from "@/shared/ui/typography/text/Text";
 import { RangeDatePicker } from "@/shared/ui/date-picker/RangeDatePicker";
 import { getColumnDateRange } from "@/shared/ui/table-toolbox/table-filter-dropdown/tableFilterDropdown.funcs";
 import { DateRange } from "@/shared/types/date-range/date-range-type";
+import { getYearWithOffset } from "@/shared/utils/date";
 
 export function DateFilterColumn<TData>({ column }: { column: Column<TData> }) {
     const columnName = column.columnDef.meta?.label ?? "Дата";
@@ -21,7 +22,11 @@ export function DateFilterColumn<TData>({ column }: { column: Column<TData> }) {
             <div className="mb-2">
                 <Text className="text-sm font-medium text-gray-700">{columnName}</Text>
             </div>
-            <RangeDatePicker value={columnDateRange} onChange={handleRangeChange} />
+            <RangeDatePicker
+                value={columnDateRange}
+                onChange={handleRangeChange}
+                toYear={getYearWithOffset(1)}
+            />
         </div>
     );
 }

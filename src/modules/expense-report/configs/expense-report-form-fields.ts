@@ -5,6 +5,7 @@ import { expenseReportLabels } from "@/modules/expense-report/constants/expense-
 import { expenseReportProps } from "@/modules/expense-report/constants/expense-report-props";
 import { expenseReportTypes } from "@/modules/expense-report/enums/expense-report-type";
 import { expenseReportTypeLabels } from "@/modules/expense-report/constants/expense-report-type-labels";
+import { getYearWithOffset } from "@/shared/utils/date";
 
 export const expenseReportFormFields: ResourceField<ExpenseReport>[] = [
     {
@@ -41,6 +42,7 @@ export const expenseReportFormFields: ResourceField<ExpenseReport>[] = [
         label: expenseReportLabels.validFrom,
         type: resourceFieldTypes.date,
         required: true,
+        toYear: getYearWithOffset(1),
         visibleIf: (values) => values.type === expenseReportTypes.monthly,
     },
     {
@@ -48,6 +50,7 @@ export const expenseReportFormFields: ResourceField<ExpenseReport>[] = [
         label: expenseReportLabels.validTo,
         type: resourceFieldTypes.date,
         required: true,
+        toYear: getYearWithOffset(1),
         visibleIf: (values) => values.type === expenseReportTypes.monthly,
     },
     {

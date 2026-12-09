@@ -3,6 +3,7 @@ import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { InventoryAudit } from "@/modules/inventory-audit/types/inventory-audit";
 import { inventoryAuditLabels } from "@/modules/inventory-audit/constants/inventory-audit-labels";
 import { inventoryAuditProps } from "@/modules/inventory-audit/constants/inventory-audit-props";
+import { getYearWithOffset } from "@/shared/utils/date";
 
 export const inventoryAuditFormFields: ResourceField<InventoryAudit>[] = [
     {
@@ -28,12 +29,14 @@ export const inventoryAuditFormFields: ResourceField<InventoryAudit>[] = [
         required: true,
         label: inventoryAuditLabels.validFrom,
         type: resourceFieldTypes.date,
+        toYear: getYearWithOffset(1),
     },
     {
         name: inventoryAuditProps.validTo as keyof InventoryAudit,
         required: true,
         label: inventoryAuditLabels.validTo,
         type: resourceFieldTypes.date,
+        toYear: getYearWithOffset(1),
     },
     {
         name: inventoryAuditProps.receiptUrl as keyof InventoryAudit,

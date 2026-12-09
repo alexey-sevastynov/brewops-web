@@ -3,6 +3,7 @@ import { FacilityExpense } from "@/modules/facility-expense/types/facility-expen
 import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { facilityExpenseLabels } from "@/modules/facility-expense/constants/facility-expense-labels";
 import { facilityExpenseProps } from "@/modules/facility-expense/constants/facility-expense-props";
+import { getYearWithOffset } from "@/shared/utils/date";
 
 export const facilityExpenseFormFields: ResourceField<FacilityExpense>[] = [
     {
@@ -28,6 +29,7 @@ export const facilityExpenseFormFields: ResourceField<FacilityExpense>[] = [
         required: true,
         label: facilityExpenseLabels.period,
         type: resourceFieldTypes.date,
+        toYear: getYearWithOffset(1),
     },
     {
         name: facilityExpenseProps.description as keyof FacilityExpense,

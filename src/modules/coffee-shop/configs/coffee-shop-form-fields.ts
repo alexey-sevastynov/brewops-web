@@ -1,6 +1,6 @@
 import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { ResourceField } from "@/shared/types/resource-field";
-import { getCurrentYear } from "@/shared/utils/date";
+import { getYearWithOffset } from "@/shared/utils/date";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 import { coffeeShopProps } from "@/modules/coffee-shop/constants/coffee-shop-props";
 import { coffeeShopLabels } from "@/modules/coffee-shop/constants/coffee-shop-labels";
@@ -13,7 +13,6 @@ export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<Coffe
     const proPlaceholder = isFreePlan
         ? `Доступно на тарифі ${worspacePlanNames.pro} / ${worspacePlanNames.business}`
         : undefined;
-    const maxCoffeeShopWorkYear = getCurrentYear() + 1;
 
     return [
         {
@@ -37,14 +36,14 @@ export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<Coffe
             label: coffeeShopLabels.workStartDate,
             type: resourceFieldTypes.date,
             fromYear: minCoffeeShopWorkYear,
-            toYear: maxCoffeeShopWorkYear,
+            toYear: getYearWithOffset(1),
         },
         {
             name: coffeeShopProps.workEndDate as keyof CoffeeShop,
             label: coffeeShopLabels.workEndDate,
             type: resourceFieldTypes.date,
             fromYear: minCoffeeShopWorkYear,
-            toYear: maxCoffeeShopWorkYear,
+            toYear: getYearWithOffset(1),
         },
         {
             name: coffeeShopProps.isActive as keyof CoffeeShop,
