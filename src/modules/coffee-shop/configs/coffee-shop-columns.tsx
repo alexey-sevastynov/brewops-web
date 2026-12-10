@@ -1,4 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
+import { cn } from "@/shared/lib/cn";
 import { resourceFieldTypes } from "@/shared/enums/resource-field-type";
 import { Badge } from "@/shared/ui/badge/Badge";
 import {
@@ -16,6 +17,12 @@ export function getCoffeeShopStatusBadge(isActive: boolean) {
             color={isActive ? "bg-green-500/10" : "bg-amber-500/10"}
             textColor={isActive ? "text-green-500" : "text-amber-500"}
         >
+            <span
+                className={cn(
+                    "mr-1.5 h-1.5 w-1.5 rounded-full",
+                    isActive ? "bg-green-500" : "bg-amber-500",
+                )}
+            />
             {isActive ? "Активна" : "Роботу призупинено"}
         </Badge>
     );

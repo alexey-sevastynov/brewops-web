@@ -17,9 +17,12 @@ interface CoffeeShopMyAccess {
 
 export interface CoffeeShopStats {
     activeEmployeesCount: number;
+    totalEmployeesCount: number;
     workingDaysCount: number;
     reportsCount: number;
     lastReportDate: string | null;
+    totalNetProfit: number | null;
+    averageNetProfitPerShift: number | null;
 }
 
 export interface CoffeeShop extends WithObjectId, EntityTimestamps {

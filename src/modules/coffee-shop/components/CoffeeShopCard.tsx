@@ -28,9 +28,12 @@ interface CoffeeShopCardProps {
 
 const defaultCoffeeShopStats: CoffeeShopStats = {
     activeEmployeesCount: 0,
+    totalEmployeesCount: 0,
     workingDaysCount: 0,
     reportsCount: 0,
     lastReportDate: null,
+    totalNetProfit: 0,
+    averageNetProfitPerShift: 0,
 };
 
 export function CoffeeShopCard({ coffeeShop }: CoffeeShopCardProps) {

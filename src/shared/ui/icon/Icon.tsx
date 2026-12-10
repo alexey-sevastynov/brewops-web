@@ -35,6 +35,7 @@ import {
     ShoppingCart,
     Trash2,
     Percent,
+    TrendingUp,
     TrendingDown,
     ReceiptText,
     Calendar,
@@ -64,6 +65,7 @@ import {
     ShieldAlert,
     Clock,
     FileText,
+    ArrowRight,
 } from "lucide-react";
 import { IconColor, iconColors } from "@/shared/ui/icon/icon-color";
 import { IconName, iconNames } from "@/shared/ui/icon/icon-name";
@@ -113,6 +115,7 @@ const iconMap: Record<IconName, ComponentType<IconComponentProps>> = {
     shoppingCart: ShoppingCart,
     trash2: Trash2,
     percent: Percent,
+    trendingUp: TrendingUp,
     trendingDown: TrendingDown,
     receiptText: ReceiptText,
     calendar: Calendar,
@@ -142,6 +145,7 @@ const iconMap: Record<IconName, ComponentType<IconComponentProps>> = {
     shieldAlert: ShieldAlert,
     clock: Clock,
     fileText: FileText,
+    arrowRight: ArrowRight,
 } as const;
 
 interface IconProps {

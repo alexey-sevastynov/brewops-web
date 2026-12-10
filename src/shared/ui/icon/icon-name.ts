@@ -33,6 +33,7 @@ export const iconNames = {
     shoppingCart: "shoppingCart",
     trash2: "trash2",
     percent: "percent",
+    trendingUp: "trendingUp",
     trendingDown: "trendingDown",
     receiptText: "receiptText",
     calendar: "calendar",
@@ -62,6 +63,7 @@ export const iconNames = {
     shieldAlert: "shieldAlert",
     clock: "clock",
     fileText: "fileText",
+    arrowRight: "arrowRight",
 } as const;
 
 export type IconName = (typeof iconNames)[keyof typeof iconNames];
