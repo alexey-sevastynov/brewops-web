@@ -4,11 +4,15 @@ import { ThresholdScaleCard } from "@/shared/ui/metrics/threshold-scale-card/Thr
 import { Text } from "@/shared/ui/typography/text/Text";
 import { formatPercent } from "@/shared/utils/number";
 
-interface PercentagesSectionProps {
+interface FinancialMetricsSectionProps {
     percentages: StatisticsPercentages;
+    showInventoryAudit?: boolean;
 }
 
-export function FinancialMetricsSection({ percentages }: PercentagesSectionProps) {
+export function FinancialMetricsSection({
+    percentages,
+    showInventoryAudit = true,
+}: FinancialMetricsSectionProps) {
     const foodCostDescription =
         "Показує, скільки відсотків від каси йде суто на закупку продуктів. " +
         "Якщо цифра росте — це сигнал, що постачальники підняли ціни або баристи роблять перерозхід.";
@@ -32,14 +36,16 @@ export function FinancialMetricsSection({ percentages }: PercentagesSectionProps
     return (
         <section className="flex flex-col gap-3">
             <Text uppercase>Фінансові метрики з порогами</Text>
-            <CenteredScaleCard
-                title="Відхилення інвентаризації"
-                value={formatPercent(percentages.inventoryNetAdjustmentPercent)}
-                currentValue={percentages.inventoryNetAdjustmentPercent}
-                minValue={-4}
-                maxValue={4}
-                zones={rangeZoneInventoryNetAdjustment}
-            />
+            {showInventoryAudit && percentages.inventoryNetAdjustmentPercent !== undefined && (
+                <CenteredScaleCard
+                    title="Відхилення інвентаризації"
+                    value={formatPercent(percentages.inventoryNetAdjustmentPercent)}
+                    currentValue={percentages.inventoryNetAdjustmentPercent}
+                    minValue={-4}
+                    maxValue={4}
+                    zones={rangeZoneInventoryNetAdjustment}
+                />
+            )}
             <ThresholdScaleCard
                 title="Собівартість продуктів від виторгу (Food Cost)"
                 value={formatPercent(percentages.costPercent)}

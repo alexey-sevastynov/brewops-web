@@ -70,7 +70,9 @@ export function CoffeeShopStatistics({ coffeeShopId }: WithCoffeeShopId) {
 
             {statisticsLoading && <LoadingIndicator text="Завантаження статистики..." className="px-1" />}
 
-            {statisticsData && !statisticsLoading && <StatisticsDashboard statisticsData={statisticsData} />}
+            {statisticsData && !statisticsLoading && (
+                <StatisticsDashboard coffeeShopId={coffeeShopId} statisticsData={statisticsData} />
+            )}
         </div>
     );
 }

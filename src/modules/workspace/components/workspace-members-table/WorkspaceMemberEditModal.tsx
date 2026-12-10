@@ -18,6 +18,7 @@ import { getWorkspaceMembers, updateWorkspaceMember } from "@/modules/workspace/
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
 import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { isAdminRole } from "@/modules/workspace/utils/guards";
+import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 
 interface WorkspaceMemberEditModalProps {
     open: boolean;
@@ -121,14 +122,17 @@ const getInitialShopAccess = (
     role: WorkspaceRoleKey,
 ): ShopAccessItemState[] => {
     if (member.coffeeShopAccess && isNonEmptyArray(member.coffeeShopAccess)) {
-        return member.coffeeShopAccess;
+        return member.coffeeShopAccess.map((item) => ({
+            ...item,
+            permissions: withMandatoryReadPermissions(item.permissions || []),
+        }));
     }
 
     if (isNonEmptyArray(coffeeShops) && !isAdminRole(role)) {
         return coffeeShops.map((shop) => ({
             coffeeShopId: shop._id,
             role: workspaceRoleKeys.custom,
-            permissions: member.permissions || [],
+            permissions: withMandatoryReadPermissions(member.permissions || []),
         }));
     }
 

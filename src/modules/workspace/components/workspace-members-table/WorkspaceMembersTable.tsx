@@ -16,6 +16,7 @@ import { createWorkspaceMemberActionsColumn } from "@/modules/workspace/configs/
 import { deleteWorkspaceMember, getWorkspaceMembers } from "@/modules/workspace/model/workspace-thunks";
 import {
     selectCanManageWorkspaceMembers,
+    selectCurrentWorkspaceMember,
     selectIsWorkspaceOwner,
 } from "@/modules/workspace/model/workspace-selectors";
 import { getCoffeeShops } from "@/modules/coffee-shop/model/coffee-shop-thunks";
@@ -38,8 +39,10 @@ export function WorkspaceMembersTable() {
     const workspaceId = useAppSelector((state) => state.workspace.selectedWorkspaceId);
     const members = useAppSelector((state) => state.workspace.members);
     const isLoading = useAppSelector((state) => state.workspace.isMembersLoading);
-    const currentUserId = useAppSelector((state) => state.auth.userId);
-    const currentUserName = useAppSelector((state) => state.auth.userName);
+    const currentWorkspaceMember = useAppSelector(selectCurrentWorkspaceMember);
+    const currentUserId = useAppSelector((state) => state.auth.userId) ?? currentWorkspaceMember?.userId._id;
+    const currentUserName =
+        useAppSelector((state) => state.auth.userName) ?? currentWorkspaceMember?.userId.userName;
     const canManageMembers = useAppSelector(selectCanManageWorkspaceMembers);
     const isOwner = useAppSelector(selectIsWorkspaceOwner);
 

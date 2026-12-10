@@ -19,6 +19,7 @@ import { isOwnerOrAdminRole } from "@/modules/workspace/utils/guards";
 import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { selectWorkspaceByCoffeeShopId } from "@/modules/workspace/model/workspace-selectors";
 import { workspacePlanKeys } from "@/modules/workspace/constants/workspace-plan-keys";
+import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 import { selectCoffeeShopById } from "@/modules/coffee-shop/model/coffee-shop-selectors";
 
 interface AppLayoutProps {
@@ -185,10 +186,12 @@ function filterSidebarItemsByAccess(
 ) {
     if (!userRole || isOwnerOrAdminRole(userRole)) return items;
 
+    const effectivePermissions = withMandatoryReadPermissions(permissions);
+
     return items.filter((item) => {
         if (!item.resourceKey) return true;
 
-        return hasResourcePermission(item.resourceKey, permissions);
+        return hasResourcePermission(item.resourceKey, effectivePermissions);
     });
 }
 

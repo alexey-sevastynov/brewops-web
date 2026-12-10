@@ -1,3 +1,5 @@
+import { resourceNames } from "@/shared/constants/resource-names";
+import { useCoffeeShopResourcePermissions } from "@/modules/coffee-shop/hooks/use-coffee-shop-resource-permissions";
 import { FinancialResultSection } from "@/modules/statistics/components/page/statistics-dashboard/sections/FinancialResultSection";
 import { GeneralStatisticsSection } from "@/modules/statistics/components/page/statistics-dashboard/sections/GeneralStatisticsSection";
 import { RevenueSection } from "@/modules/statistics/components/page/statistics-dashboard/sections/RevenueSection";
@@ -13,10 +15,16 @@ import { FacilityExpenseSection } from "@/modules/statistics/components/page/sta
 import { HighlightsSection } from "@/modules/statistics/components/page/statistics-dashboard/sections/highlights-section/HighlightsSection";
 
 interface StatisticsDashboardProps {
+    coffeeShopId: string;
     statisticsData: CoffeeShopStatistics;
 }
 
-export function StatisticsDashboard({ statisticsData }: StatisticsDashboardProps) {
+export function StatisticsDashboard({ coffeeShopId, statisticsData }: StatisticsDashboardProps) {
+    const expenseReports = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.expenseReports);
+    const inventoryAudits = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.inventoryAudits);
+    const ownerWithdrawals = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.ownerWithdrawals);
+    const facilityExpenses = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.facilityExpenses);
+
     return (
         <div className="flex flex-col gap-6">
             <FinancialResultSection
@@ -38,14 +46,25 @@ export function StatisticsDashboard({ statisticsData }: StatisticsDashboardProps
                 acquiringFee={statisticsData.acquiringFee}
                 totalExpenses={statisticsData.totalExpenses}
             />
-            <ExpensesBreakdownSection breakdown={statisticsData.expensesBreakdown} />
-            <InventoryAuditSection inventoryAuditTotals={statisticsData.inventoryAuditTotals} />
-            <OwnerWithdrawalsSection summary={statisticsData.ownerWithdrawals} />
-            <FacilityExpenseSection facilityExpenseSummary={statisticsData.facilityExpense} />
+            {expenseReports.canRead && statisticsData.expensesBreakdown && (
+                <ExpensesBreakdownSection breakdown={statisticsData.expensesBreakdown} />
+            )}
+            {inventoryAudits.canRead && statisticsData.inventoryAuditTotals && (
+                <InventoryAuditSection inventoryAuditTotals={statisticsData.inventoryAuditTotals} />
+            )}
+            {ownerWithdrawals.canRead && statisticsData.ownerWithdrawals && (
+                <OwnerWithdrawalsSection summary={statisticsData.ownerWithdrawals} />
+            )}
+            {facilityExpenses.canRead && statisticsData.facilityExpense && (
+                <FacilityExpenseSection facilityExpenseSummary={statisticsData.facilityExpense} />
+            )}
             <HighlightsSection highlights={statisticsData.highlights} />
             <TeamStatisticsSection employees={statisticsData.employees} />
             <PercentagesSection percentages={statisticsData.percentages} />
-            <FinancialMetricsSection percentages={statisticsData.percentages} />
+            <FinancialMetricsSection
+                percentages={statisticsData.percentages}
+                showInventoryAudit={inventoryAudits.canRead}
+            />
         </div>
     );
 }

@@ -9,6 +9,7 @@ import {
     selectWorkspaceByCoffeeShopId,
 } from "@/modules/coffee-shop/model/coffee-shop-selectors";
 import { CoffeeShopResourcePermissions } from "@/modules/coffee-shop/types/сoffee-shop-resource-permissions";
+import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 
 export function useCoffeeShopResourcePermissions(coffeeShopId: string, resourceKey: ResourceName) {
     const coffeeShop = useAppSelector((state) => selectCoffeeShopById(state, coffeeShopId));
@@ -88,5 +89,9 @@ function getCoffeeShopPermissions(coffeeShop: CoffeeShop, resourceKey: ResourceN
         return getOwnerOrAdminPermissions();
     }
 
-    return getPermissionResult(coffeeShop.myAccess?.permissions || [], resourceKey);
+    const permissions = coffeeShop.myAccess
+        ? withMandatoryReadPermissions(coffeeShop.myAccess.permissions || [])
+        : [];
+
+    return getPermissionResult(permissions, resourceKey);
 }

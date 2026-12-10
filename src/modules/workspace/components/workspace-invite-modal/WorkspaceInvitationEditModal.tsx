@@ -21,6 +21,7 @@ import {
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
 import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { isAdminRole } from "@/modules/workspace/utils/guards";
+import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 
 interface WorkspaceInvitationEditModalProps {
     open: boolean;
@@ -129,14 +130,19 @@ const getInitialShopAccess = (
     coffeeShops: CoffeeShop[],
     role: WorkspaceRoleKey,
 ): ShopAccessItemState[] => {
-    if (invitation.coffeeShopAccess.length > 0) return invitation.coffeeShopAccess;
+    if (invitation.coffeeShopAccess.length > 0) {
+        return invitation.coffeeShopAccess.map((item) => ({
+            ...item,
+            permissions: withMandatoryReadPermissions(item.permissions || []),
+        }));
+    }
 
     if (coffeeShops.length > 0 && !isAdminRole(role)) {
         return [
             {
                 coffeeShopId: coffeeShops[0]._id,
                 role: workspaceRoleKeys.custom,
-                permissions: invitation.permissions,
+                permissions: withMandatoryReadPermissions(invitation.permissions || []),
             },
         ];
     }

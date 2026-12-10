@@ -12,7 +12,12 @@ import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { ShopAccessItemState } from "@/modules/workspace/types/shop-access-item-state";
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
 import { isAdminRole } from "@/modules/workspace/utils/guards";
-import { defaultPermissions } from "@/modules/workspace/constants/default-permissions";
+import {
+    defaultPermissions,
+    isMandatoryReadResource,
+    mandatoryReadPermissions,
+    withMandatoryReadPermissions,
+} from "@/modules/workspace/constants/default-permissions";
 
 interface CoffeeShopAccessPickerProps {
     coffeeShops: CoffeeShop[];
@@ -65,13 +70,15 @@ export function CoffeeShopAccessPicker({
     };
 
     const toggleShopPermission = (shopId: string, perm: string, checked: boolean) => {
+        if (!checked && mandatoryReadPermissions.includes(perm)) return;
+
         onChange(
             value.map((item) => {
                 if (item.coffeeShopId !== shopId) return item;
 
                 const newPerms = checked
-                    ? [...item.permissions, perm]
-                    : item.permissions.filter((p) => p !== perm);
+                    ? withMandatoryReadPermissions([...item.permissions, perm])
+                    : withMandatoryReadPermissions(item.permissions.filter((p) => p !== perm));
 
                 return { ...item, permissions: newPerms };
             }),
@@ -111,7 +118,7 @@ export function CoffeeShopAccessPicker({
             value.map((item) => {
                 if (item.coffeeShopId !== shopId) return item;
 
-                return { ...item, permissions: [] };
+                return { ...item, permissions: [...mandatoryReadPermissions] };
             }),
         );
     };
@@ -202,8 +209,10 @@ export function CoffeeShopAccessPicker({
                                             const readPerm = `${resKey}:${permissionActions.read}`;
                                             const writePerm = `${resKey}:${permissionActions.write}`;
                                             const deletePerm = `${resKey}:${permissionActions.delete}`;
+                                            const isMandatoryRead = isMandatoryReadResource(resKey);
 
-                                            const hasRead = shopAccess.permissions.includes(readPerm);
+                                            const hasRead =
+                                                isMandatoryRead || shopAccess.permissions.includes(readPerm);
                                             const hasWrite = shopAccess.permissions.includes(writePerm);
                                             const hasDelete = shopAccess.permissions.includes(deletePerm);
 
@@ -216,10 +225,24 @@ export function CoffeeShopAccessPicker({
                                                         {resourceLabels[resKey]}
                                                     </span>
                                                     <div className="flex shrink-0 items-center gap-2">
-                                                        <label className="text-muted-foreground flex cursor-pointer items-center gap-1 text-[11px] select-none">
+                                                        <label
+                                                            className={cn(
+                                                                "text-muted-foreground flex items-center gap-1",
+                                                                "text-[11px] select-none",
+                                                                isMandatoryRead
+                                                                    ? "cursor-not-allowed opacity-70"
+                                                                    : "cursor-pointer",
+                                                            )}
+                                                            title={
+                                                                isMandatoryRead
+                                                                    ? "Обов'язковий перегляд"
+                                                                    : undefined
+                                                            }
+                                                        >
                                                             <input
                                                                 type="checkbox"
                                                                 checked={hasRead}
+                                                                disabled={isMandatoryRead}
                                                                 onChange={(e) =>
                                                                     toggleShopPermission(
                                                                         shop._id,
@@ -227,7 +250,7 @@ export function CoffeeShopAccessPicker({
                                                                         e.target.checked,
                                                                     )
                                                                 }
-                                                                className="border-border text-primary h-3 w-3 rounded focus:ring-0"
+                                                                className="border-border text-primary h-3 w-3 rounded focus:ring-0 disabled:cursor-not-allowed"
                                                             />
                                                             {permissionActionLabels[permissionActions.read]}
                                                         </label>
