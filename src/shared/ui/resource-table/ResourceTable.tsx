@@ -19,7 +19,7 @@ import { TablePager } from "@/shared/ui/table-pager/TablePager";
 import { createTableConfig } from "@/shared/lib/react-table/table-config";
 import { ResourceFormModal } from "@/shared/ui/form/resource-form-modal/ResourceFormModal";
 import { DeleteConfirmModal } from "@/shared/ui/modal-window/delete-confirm-modal/DeleteConfirmModal";
-import { formModes } from "@/shared/ui/form/form-mode";
+import { FormMode, formModes } from "@/shared/ui/form/form-mode";
 import { ResourceField } from "@/shared/types/resource-field";
 import { textPositions } from "@/shared/ui/typography/text-position";
 import {
@@ -31,12 +31,21 @@ import {
 import { defaultTablePageSize } from "@/shared/lib/react-table/constants";
 import { TableExportFormat } from "@/shared/lib/react-table/export/table-export-format";
 
+interface ResourceTableFormModalProps<T extends FieldValues> {
+    formMode: FormMode;
+    defaultValues?: DefaultValues<T>;
+    onSubmit: (data: T) => Promise<void>;
+    onClose?: () => void;
+    loading: boolean;
+}
+
 interface ResourceTableProps<T extends FieldValues> {
     title: string;
     data: T[];
     isLoading?: boolean;
     columns: ColumnDef<T>[];
     formFields?: ResourceField<T>[];
+    renderFormModal?: (props: ResourceTableFormModalProps<T>) => React.ReactNode;
     defaultValues?: DefaultValues<T>;
     addButtonLabel?: string;
     createTitle?: string;
@@ -66,6 +75,7 @@ export function ResourceTable<T extends FieldValues>({
     isLoading,
     columns: baseColumns,
     formFields,
+    renderFormModal,
     defaultValues,
     addButtonLabel,
     createTitle,
@@ -133,20 +143,29 @@ export function ResourceTable<T extends FieldValues>({
                 showColumnVisibility={showColumnVisibility}
             >
                 {children}
-                {formFields && onCreate && (
-                    <ResourceFormModal<T>
-                        fields={formFields}
-                        onSubmit={(values) =>
-                            executeCreate<T>(values, resourceTable.crud.setIsCreating, onCreate)
-                        }
-                        formMode={formModes.create}
-                        addButtonLabel={addButtonLabel}
-                        createTitle={createTitle}
-                        defaultValues={defaultValues}
-                        loading={resourceTable.crud.isCreating}
-                        preventSwipeBack={preventSwipeBack}
-                    />
-                )}
+                {onCreate &&
+                    (renderFormModal ? (
+                        renderFormModal({
+                            formMode: formModes.create,
+                            defaultValues,
+                            onSubmit: (values) =>
+                                executeCreate<T>(values, resourceTable.crud.setIsCreating, onCreate),
+                            loading: resourceTable.crud.isCreating,
+                        })
+                    ) : formFields ? (
+                        <ResourceFormModal<T>
+                            fields={formFields}
+                            onSubmit={(values) =>
+                                executeCreate<T>(values, resourceTable.crud.setIsCreating, onCreate)
+                            }
+                            formMode={formModes.create}
+                            addButtonLabel={addButtonLabel}
+                            createTitle={createTitle}
+                            defaultValues={defaultValues}
+                            loading={resourceTable.crud.isCreating}
+                            preventSwipeBack={preventSwipeBack}
+                        />
+                    ) : null)}
             </TableToolbox>
             {onDelete && (
                 <DeleteConfirmModal
@@ -172,25 +191,41 @@ export function ResourceTable<T extends FieldValues>({
                     preventSwipeBack={preventSwipeBack}
                 />
             )}
-            {formFields && onUpdate && resourceTable.crud.editingItem && (
-                <ResourceFormModal<T>
-                    fields={formFields}
-                    onSubmit={(values) =>
-                        executeUpdate<T>(
-                            values,
-                            resourceTable.crud.setIsUpdating,
-                            () => resourceTable.crud.setEditingItem(null),
-                            onUpdate,
-                        )
-                    }
-                    formMode={formModes.edit}
-                    onClose={() => resourceTable.crud.setEditingItem(null)}
-                    editTitle={editTitle}
-                    defaultValues={resourceTable.crud.editingItem as DefaultValues<T>}
-                    loading={resourceTable.crud.isUpdating}
-                    preventSwipeBack={preventSwipeBack}
-                />
-            )}
+            {onUpdate &&
+                resourceTable.crud.editingItem &&
+                (renderFormModal ? (
+                    renderFormModal({
+                        formMode: formModes.edit,
+                        defaultValues: resourceTable.crud.editingItem as DefaultValues<T>,
+                        onSubmit: (values) =>
+                            executeUpdate<T>(
+                                values,
+                                resourceTable.crud.setIsUpdating,
+                                () => resourceTable.crud.setEditingItem(null),
+                                onUpdate,
+                            ),
+                        onClose: () => resourceTable.crud.setEditingItem(null),
+                        loading: resourceTable.crud.isUpdating,
+                    })
+                ) : formFields ? (
+                    <ResourceFormModal<T>
+                        fields={formFields}
+                        onSubmit={(values) =>
+                            executeUpdate<T>(
+                                values,
+                                resourceTable.crud.setIsUpdating,
+                                () => resourceTable.crud.setEditingItem(null),
+                                onUpdate,
+                            )
+                        }
+                        formMode={formModes.edit}
+                        onClose={() => resourceTable.crud.setEditingItem(null)}
+                        editTitle={editTitle}
+                        defaultValues={resourceTable.crud.editingItem as DefaultValues<T>}
+                        loading={resourceTable.crud.isUpdating}
+                        preventSwipeBack={preventSwipeBack}
+                    />
+                ) : null)}
             <Table
                 config={createTableConfig({
                     reactTable: reactTable,

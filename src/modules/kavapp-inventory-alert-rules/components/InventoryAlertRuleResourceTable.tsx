@@ -12,43 +12,95 @@ import { selectWorkspaceByCoffeeShopId } from "@/modules/workspace/model/workspa
 import { useCoffeeShopResourcePermissions } from "@/modules/coffee-shop/hooks/use-coffee-shop-resource-permissions";
 import { canManageCoffeeShopResource } from "@/modules/coffee-shop/utils/coffee-shop-permissions";
 import { KavappPlanRestrictedNotice } from "@/modules/kavapp-inventory/components/KavappPlanRestrictedNotice";
-import { fetchKavappCatalog } from "@/modules/kavapp-inventory/services/kavapp-inventory-api";
+import {
+    fetchKavappCatalog,
+    fetchKavappInventory,
+    fetchKavappUsageSummary,
+    fetchLatestKavappSnapshot,
+} from "@/modules/kavapp-inventory/services/kavapp-inventory-api";
 import { KavappCatalogItem } from "@/modules/kavapp-inventory/types/kavapp-catalog-item";
+import { KavappInventoryResponse } from "@/modules/kavapp-inventory/types/kavapp-inventory-response";
+import { KavappUsageSummaryItem } from "@/modules/kavapp-inventory/types/kavapp-usage";
 import { createInventoryAlertRuleActionsColumn } from "@/modules/kavapp-inventory-alert-rules/configs/inventory-alert-rule-actions";
 import { inventoryAlertRuleColumns } from "@/modules/kavapp-inventory-alert-rules/configs/inventory-alert-rule-columns";
 import { InventoryAlertRule } from "@/modules/kavapp-inventory-alert-rules/types/inventory-alert-rule";
-import { createInventoryAlertRuleFields } from "@/modules/kavapp-inventory-alert-rules/configs/inventory-alert-rule-fields";
+import { InventoryAlertRuleFormModal } from "@/modules/kavapp-inventory-alert-rules/components/InventoryAlertRuleFormModal";
 import {
     createInventoryAlertRule,
     deleteInventoryAlertRule,
     getAllInventoryAlertRules,
     updateInventoryAlertRule,
 } from "@/modules/kavapp-inventory-alert-rules/model/inventory-alert-rule-thunks";
-import {
-    createInventoryAlertRuleCatalogOptions,
-    prepareRulePayload,
-} from "@/modules/kavapp-inventory-alert-rules/components/inventoryAlertRuleResourceTable.funcs";
+import { prepareRulePayload } from "@/modules/kavapp-inventory-alert-rules/components/inventoryAlertRuleResourceTable.funcs";
+
+function useAlertRuleModalContext(coffeeShopId: string, isRestricted: boolean) {
+    const dispatch = useAppDispatch();
+    const [catalogItems, setCatalogItems] = useState<KavappCatalogItem[]>([]);
+    const [usageItems, setUsageItems] = useState<KavappUsageSummaryItem[]>([]);
+    const [inventory, setInventory] = useState<KavappInventoryResponse | null>(null);
+    const [inventoryUpdatedAt, setInventoryUpdatedAt] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (isRestricted) return;
+
+        dispatch(getAllInventoryAlertRules(coffeeShopId));
+        fetchKavappCatalog(coffeeShopId).then(setCatalogItems);
+        fetchKavappUsageSummary(coffeeShopId)
+            .then(setUsageItems)
+            .catch(() => setUsageItems([]));
+        fetchKavappInventory(coffeeShopId)
+            .then((data) => {
+                setInventory(data);
+                setInventoryUpdatedAt(new Date().toISOString());
+            })
+            .catch(async () => {
+                const snapshot = await fetchLatestKavappSnapshot(coffeeShopId).catch(() => null);
+
+                if (snapshot) {
+                    setInventory(snapshot);
+                    setInventoryUpdatedAt(snapshot.syncDate);
+                }
+            });
+    }, [dispatch, coffeeShopId, isRestricted]);
+
+    return { catalogItems, usageItems, inventory, inventoryUpdatedAt };
+}
 
 export function InventoryAlertRuleResourceTable({ coffeeShopId }: WithCoffeeShopId) {
     const dispatch = useAppDispatch();
     const workspace = useAppSelector((state) => selectWorkspaceByCoffeeShopId(state, coffeeShopId));
     const inventoryAlertRules = useAppSelector((state) => state.inventoryAlertRules.data);
     const isLoading = useAppSelector((state) => state.inventoryAlertRules.loading);
-    const [kavappCatalogItems, setKavappCatalogItems] = useState<KavappCatalogItem[]>([]);
+    const isRestricted = Boolean(workspace?.planKey && isFreePlan(workspace.planKey));
 
-    const coffeeShopResourcePermissions = useCoffeeShopResourcePermissions(
+    const { catalogItems, usageItems, inventory, inventoryUpdatedAt } = useAlertRuleModalContext(
         coffeeShopId,
-        resourceNames.kavapp,
+        isRestricted,
     );
 
-    useEffect(() => {
-        if (workspace?.planKey && isFreePlan(workspace.planKey)) return;
+    const permissions = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.kavapp);
 
-        dispatch(getAllInventoryAlertRules(coffeeShopId));
-        fetchKavappCatalog(coffeeShopId).then(setKavappCatalogItems);
-    }, [dispatch, coffeeShopId, workspace]);
+    if (isRestricted) return <KavappPlanRestrictedNotice />;
 
-    if (workspace?.planKey && isFreePlan(workspace.planKey)) return <KavappPlanRestrictedNotice />;
+    const handleCreate = async (values: InventoryAlertRule) => {
+        await dispatch(
+            createInventoryAlertRule({ coffeeShopId, payload: prepareRulePayload(values, catalogItems) }),
+        ).unwrap();
+    };
+
+    const handleUpdate = async (values: InventoryAlertRule) => {
+        await dispatch(
+            updateInventoryAlertRule({
+                coffeeShopId,
+                id: values._id,
+                payload: prepareRulePayload(values, catalogItems),
+            }),
+        ).unwrap();
+    };
+
+    const handleDelete = async (id: string) => {
+        await dispatch(deleteInventoryAlertRule({ coffeeShopId, id })).unwrap();
+    };
 
     return (
         <ResourceTable<InventoryAlertRule>
@@ -57,60 +109,30 @@ export function InventoryAlertRuleResourceTable({ coffeeShopId }: WithCoffeeShop
             isLoading={isLoading}
             columns={inventoryAlertRuleColumns}
             defaultValues={{ threshold: 0, isIgnored: false }}
-            formFields={createInventoryAlertRuleFields(
-                createInventoryAlertRuleCatalogOptions(kavappCatalogItems, inventoryAlertRules),
+            renderFormModal={(modalProps) => (
+                <InventoryAlertRuleFormModal
+                    {...modalProps}
+                    catalogItems={catalogItems}
+                    existingRules={inventoryAlertRules}
+                    usageItems={usageItems}
+                    inventory={inventory}
+                    inventoryUpdatedAt={inventoryUpdatedAt}
+                />
             )}
             createActionsColumn={
-                canManageCoffeeShopResource(coffeeShopResourcePermissions)
+                canManageCoffeeShopResource(permissions)
                     ? (onDelete, onEdit) =>
                           createInventoryAlertRuleActionsColumn(onDelete, onEdit, {
-                              canWrite: coffeeShopResourcePermissions.canWrite,
-                              canDelete: coffeeShopResourcePermissions.canDelete,
+                              canWrite: permissions.canWrite,
+                              canDelete: permissions.canDelete,
                           })
                     : undefined
             }
-            addButtonLabel={coffeeShopResourcePermissions.canWrite ? "Додати правило" : undefined}
-            createTitle="Нове правило сповіщення"
-            editTitle="Редагувати правило сповіщення"
             deleteConfirmDescription="Ви дійсно хочете видалити це правило?"
             stickyHeader={true}
-            onCreate={
-                coffeeShopResourcePermissions.canWrite
-                    ? async (values) => {
-                          await dispatch(
-                              createInventoryAlertRule({
-                                  coffeeShopId,
-                                  payload: prepareRulePayload(values, kavappCatalogItems),
-                              }),
-                          ).unwrap();
-                      }
-                    : undefined
-            }
-            onUpdate={
-                coffeeShopResourcePermissions.canWrite
-                    ? async (values) => {
-                          await dispatch(
-                              updateInventoryAlertRule({
-                                  coffeeShopId,
-                                  id: values._id,
-                                  payload: prepareRulePayload(values, kavappCatalogItems),
-                              }),
-                          ).unwrap();
-                      }
-                    : undefined
-            }
-            onDelete={
-                coffeeShopResourcePermissions.canDelete
-                    ? async (id) => {
-                          await dispatch(
-                              deleteInventoryAlertRule({
-                                  coffeeShopId,
-                                  id,
-                              }),
-                          ).unwrap();
-                      }
-                    : undefined
-            }
+            onCreate={permissions.canWrite ? handleCreate : undefined}
+            onUpdate={permissions.canWrite ? handleUpdate : undefined}
+            onDelete={permissions.canDelete ? handleDelete : undefined}
             exportConfig={{
                 fileName: "inventory-alert-rules",
                 sheetName: routeLabels.kavappInventoryAlertRules,

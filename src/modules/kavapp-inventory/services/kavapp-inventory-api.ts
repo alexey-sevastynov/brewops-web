@@ -5,6 +5,10 @@ import {
     KavappInventorySnapshot,
 } from "@/modules/kavapp-inventory/types/kavapp-inventory-response";
 import { KavappCatalogItem } from "@/modules/kavapp-inventory/types/kavapp-catalog-item";
+import {
+    KavappUsageSummaryItem,
+    KavappUsedIngredientItem,
+} from "@/modules/kavapp-inventory/types/kavapp-usage";
 
 export async function fetchKavappCatalog(coffeeShopId: string) {
     const { data } = await apiClient.get<KavappCatalogItem[]>(apiEndpointNames.kavappCatalog(coffeeShopId));
@@ -40,6 +44,28 @@ export async function syncKavappInventory(coffeeShopId: string, pointId?: string
 export async function fetchLatestKavappSnapshot(coffeeShopId: string) {
     const { data } = await apiClient.get<KavappInventorySnapshot>(
         apiEndpointNames.kavappSnapshotsLatest(coffeeShopId),
+    );
+
+    return data;
+}
+
+export async function fetchKavappUsedIngredients(
+    coffeeShopId: string,
+    params?: { sdtime?: string; edtime?: string; pointId?: string },
+) {
+    const { data } = await apiClient.get<KavappUsedIngredientItem[]>(
+        apiEndpointNames.kavappUsedIngredients(coffeeShopId),
+        params ? { params } : undefined,
+    );
+
+    return data;
+}
+
+export async function fetchKavappUsageSummary(coffeeShopId: string, pointId?: string) {
+    const params = pointId ? { params: { pointId } } : undefined;
+    const { data } = await apiClient.get<KavappUsageSummaryItem[]>(
+        apiEndpointNames.kavappUsageSummary(coffeeShopId),
+        params,
     );
 
     return data;

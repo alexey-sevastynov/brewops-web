@@ -66,6 +66,8 @@ import {
     Clock,
     FileText,
     ArrowRight,
+    Sparkles,
+    RotateCcw,
 } from "lucide-react";
 import { IconColor, iconColors } from "@/shared/ui/icon/icon-color";
 import { IconName, iconNames } from "@/shared/ui/icon/icon-name";
@@ -146,6 +148,8 @@ const iconMap: Record<IconName, ComponentType<IconComponentProps>> = {
     clock: Clock,
     fileText: FileText,
     arrowRight: ArrowRight,
+    sparkles: Sparkles,
+    rotateCcw: RotateCcw,
 } as const;
 
 interface IconProps {

@@ -7,6 +7,7 @@ const dateFormatStrings = {
     short: "dd.MM.yyyy",
     long: "dd MMMM yyyy",
     dateTime: "dd.MM.yyyy HH:mm",
+    shortDateTime: "dd.MM, HH:mm",
     iso: "yyyy-MM-dd",
     isoDateTime: "yyyy-MM-dd'T'HH:mm:ss",
     month: "LLLL yyyy",
@@ -61,6 +62,10 @@ export function formatDateToLongDate(date: unknown) {
 
 export function formatDateToDateTime(date: unknown) {
     return formatDate(date, dateFormatStrings.dateTime);
+}
+
+export function formatDateToShortDateTime(date: unknown) {
+    return formatDate(date, dateFormatStrings.shortDateTime);
 }
 
 export function formatDateToMonth(date: unknown) {
