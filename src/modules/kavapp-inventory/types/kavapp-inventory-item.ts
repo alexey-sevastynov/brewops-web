@@ -1,3 +1,5 @@
+import type { KavappUsageSummaryItem } from "@/modules/kavapp-inventory/types/kavapp-usage";
+
 export interface KavappInventoryItem {
     article: string;
     manufacturer: string;
@@ -13,4 +15,9 @@ export interface KavappInventoryItem {
     orderid?: string;
     salePrice?: number;
     saleCost?: number;
+    pack?: number;
+    packPrice?: number;
+    groupName?: string;
+    usage?: KavappUsageSummaryItem | null;
+    daysLeft?: number | null;
 }

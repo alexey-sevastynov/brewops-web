@@ -49,14 +49,24 @@ interface InventoryCurrentStockBannerProps {
     stockItem?: KavappInventoryItem;
     unitLabel?: string;
     perDayUsage?: number;
+    daysLeft?: number | null;
     updatedAt?: string | null;
     className?: string;
+}
+
+function resolveDaysLeft(daysLeft?: number | null, stockCount?: number, perDayUsage?: number) {
+    if (daysLeft !== undefined) return daysLeft;
+
+    if (!stockCount || stockCount <= 0 || !perDayUsage || perDayUsage <= 0) return null;
+
+    return Math.round(stockCount / perDayUsage);
 }
 
 export function InventoryCurrentStockBanner({
     stockItem,
     unitLabel,
     perDayUsage,
+    daysLeft,
     updatedAt,
     className,
 }: InventoryCurrentStockBannerProps) {
@@ -65,8 +75,7 @@ export function InventoryCurrentStockBanner({
     const stockCount = Math.round(stockItem.itemcount);
     const shortUnit = unitLabel || getKavappShortUnitLabel(stockItem.units, stockItem.unitsName);
     const unitSuffix = shortUnit ? ` ${shortUnit}` : "";
-    const daysLeft =
-        stockCount > 0 && perDayUsage && perDayUsage > 0 ? Math.round(stockCount / perDayUsage) : null;
+    const resolvedDaysLeft = resolveDaysLeft(daysLeft, stockCount, perDayUsage);
     const formattedTime = updatedAt ? formatDateToShortDateTime(updatedAt) : "";
 
     return (
@@ -85,9 +94,9 @@ export function InventoryCurrentStockBanner({
                     {formatNumber(stockCount)}
                     {unitSuffix}
                 </Text>
-                {daysLeft !== null && (
+                {resolvedDaysLeft !== null && (
                     <Badge color="bg-secondary" textColor="text-secondary-foreground">
-                        ≈ на {daysLeft} дн.
+                        ≈ на {resolvedDaysLeft} дн.
                     </Badge>
                 )}
             </div>

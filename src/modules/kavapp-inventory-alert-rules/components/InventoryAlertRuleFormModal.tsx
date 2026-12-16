@@ -291,6 +291,7 @@ function InventoryAlertRuleFormBody({
                 stockItem={stockItem}
                 unitLabel={shortUnit}
                 perDayUsage={usageItem?.perDay}
+                daysLeft={stockItem?.daysLeft}
                 updatedAt={inventoryUpdatedAt}
             />
             <IgnoreSwitchField control={control} />

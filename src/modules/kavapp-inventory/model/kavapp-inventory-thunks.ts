@@ -9,6 +9,7 @@ import {
 import {
     fetchKavappInventory,
     syncKavappInventory as syncKavappInventoryApi,
+    syncKavappPrices as syncKavappPricesApi,
     fetchLatestKavappSnapshot,
 } from "@/modules/kavapp-inventory/services/kavapp-inventory-api";
 
@@ -27,6 +28,18 @@ export const syncKavappInventory = createAsyncThunk<
 >("kavappInventory/sync", async ({ coffeeShopId, pointId, testAlert }, { rejectWithValue }) => {
     try {
         return syncKavappInventoryApi(coffeeShopId, pointId, testAlert);
+    } catch (error: unknown) {
+        return rejectWithValue(convertToApiError(error));
+    }
+});
+
+export const syncKavappPrices = createAsyncThunk<
+    { snapshot: KavappInventorySnapshot; changedCount: number },
+    { coffeeShopId: string },
+    WithRejectValue
+>("kavappInventory/syncPrices", async ({ coffeeShopId }, { rejectWithValue }) => {
+    try {
+        return await syncKavappPricesApi(coffeeShopId);
     } catch (error: unknown) {
         return rejectWithValue(convertToApiError(error));
     }

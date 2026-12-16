@@ -6,6 +6,7 @@ import {
     getAllKavappInventory,
     getLatestKavappSnapshot,
     syncKavappInventory,
+    syncKavappPrices,
 } from "@/modules/kavapp-inventory/model/kavapp-inventory-thunks";
 import { KavappInventoryResponse, KavappInventorySnapshot } from "@/modules/kavapp-inventory/types/kavapp-inventory-response";
 
@@ -26,13 +27,22 @@ export const kavappInventoryExtraReducers = (builder: ActionReducerMapBuilder<Ka
             state.error = error ? createApiError(error.statusCode, error.message) : null;
         })
         .addCase(syncKavappInventory.pending, (state) => {
-            state.syncing = true;
+            state.syncingInventory = true;
         })
         .addCase(syncKavappInventory.fulfilled, (state) => {
-            state.syncing = false;
+            state.syncingInventory = false;
         })
         .addCase(syncKavappInventory.rejected, (state) => {
-            state.syncing = false;
+            state.syncingInventory = false;
+        })
+        .addCase(syncKavappPrices.pending, (state) => {
+            state.syncingPrices = true;
+        })
+        .addCase(syncKavappPrices.fulfilled, (state) => {
+            state.syncingPrices = false;
+        })
+        .addCase(syncKavappPrices.rejected, (state) => {
+            state.syncingPrices = false;
         })
         .addCase(getLatestKavappSnapshot.fulfilled, (state, action: PayloadAction<KavappInventorySnapshot>) => {
             state.latestSnapshot = action.payload;

@@ -7,7 +7,8 @@ export interface KavappInventoryState {
     inventory: KavappInventoryResponse | null;
     latestSnapshot: KavappInventorySnapshot | null;
     loading: boolean;
-    syncing: boolean;
+    syncingInventory: boolean;
+    syncingPrices: boolean;
     error: ApiError | null;
 }
 
@@ -15,7 +16,8 @@ const initialState: KavappInventoryState = {
     inventory: null,
     latestSnapshot: null,
     loading: false,
-    syncing: false,
+    syncingInventory: false,
+    syncingPrices: false,
     error: null,
 };
 

@@ -35,6 +35,7 @@ import {
     getAllKavappInventory,
     getLatestKavappSnapshot,
     syncKavappInventory,
+    syncKavappPrices,
 } from "@/modules/kavapp-inventory/model/kavapp-inventory-thunks";
 
 export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
@@ -64,14 +65,29 @@ export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
         return kavappInventory.inventory[activeCategory] ?? [];
     }, [kavappInventory.inventory, activeCategory]);
 
-    const handleSync = useCallback(async () => {
+    const handleSyncInventory = useCallback(async () => {
         try {
             await dispatch(syncKavappInventory({ coffeeShopId })).unwrap();
-            appToast.success("Синхронізація пройшла успішно");
+            appToast.success("Залишки синхронізовано");
             await dispatch(getAllKavappInventory({ coffeeShopId }));
             await dispatch(getLatestKavappSnapshot({ coffeeShopId }));
         } catch {
-            appToast.error("Помилка синхронізації");
+            appToast.error("Помилка синхронізації залишків");
+        }
+    }, [dispatch, coffeeShopId]);
+
+    const handleSyncPrices = useCallback(async () => {
+        try {
+            const result = await dispatch(syncKavappPrices({ coffeeShopId })).unwrap();
+            appToast.success(
+                result.changedCount
+                    ? `Ціни синхронізовано. Змін ціни: ${result.changedCount}`
+                    : "Ціни синхронізовано",
+            );
+            await dispatch(getAllKavappInventory({ coffeeShopId }));
+            await dispatch(getLatestKavappSnapshot({ coffeeShopId }));
+        } catch {
+            appToast.error("Помилка синхронізації цін");
         }
     }, [dispatch, coffeeShopId]);
 
@@ -103,8 +119,10 @@ export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
             <div className="mb-4 flex flex-col gap-4">
                 <KavappInventoryHeader
                     lastSyncDate={kavappInventory.latestSnapshot?.syncDate ?? null}
-                    isSyncing={kavappInventory.syncing}
-                    onSync={handleSync}
+                    isSyncingInventory={kavappInventory.syncingInventory}
+                    isSyncingPrices={kavappInventory.syncingPrices}
+                    onSyncInventory={handleSyncInventory}
+                    onSyncPrices={handleSyncPrices}
                     coffeeShopId={coffeeShopId}
                 />
                 <KavappInventoryCategoryTabs

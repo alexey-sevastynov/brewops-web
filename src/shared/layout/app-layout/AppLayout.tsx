@@ -165,13 +165,6 @@ function getCoffeeShopSidebarNavigationItems(
                       label: routeLabels.kavappInventory,
                       resourceKey: resourceNames.kavapp,
                   },
-                  {
-                      href: routeKeys.kavappPriceTracking(coffeeShopId),
-                      iconName: iconNames.dollarSign,
-                      iconColor: iconColors.destructive,
-                      label: routeLabels.kavappPriceTracking,
-                      resourceKey: resourceNames.kavapp,
-                  },
               ]
             : []),
     ];

@@ -17,4 +17,15 @@ export const kavappInventoryLabels: KavappInventoryItemLabels = {
     orderid: "Id замовлення",
     salePrice: "Ціна реалізації",
     saleCost: "Сума реалізації",
+    pack: "Кількість в упаковці",
+    packPrice: "Ціна за упаковку",
+    groupName: "Група",
+    usage: "Витрата",
+    daysLeft: "Запас, днів",
+} as const;
+
+export const kavappInventoryUsageLabels = {
+    used7d: "Витрата за 7 днів",
+    used14d: "Витрата за 14 днів",
+    used30d: "Витрата за 30 днів",
 } as const;

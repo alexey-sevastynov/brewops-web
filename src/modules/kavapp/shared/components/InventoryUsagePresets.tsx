@@ -10,6 +10,7 @@ import { textSizes } from "@/shared/ui/typography/text-size";
 import { textWeights } from "@/shared/ui/typography/text-weight";
 import { KavappUsageSummaryItem } from "@/modules/kavapp-inventory/types/kavapp-usage";
 import { getKavappShortUnitLabel } from "@/modules/kavapp-inventory/constants/kavapp-inventory-unit-labels";
+import { formatNumber } from "@/shared/utils/number";
 
 export type UsagePresetKey = keyof KavappUsageSummaryItem["presets"];
 
@@ -60,7 +61,7 @@ function UsageSummaryHeader({
                     Витрата:
                 </Text>
                 <Text textSize={textSizes.sm} textWeight={textWeights.bold}>
-                    ~{usageItem.perWeek}
+                    ~{formatNumber(usageItem.perWeek, 2)}
                     {unitSuffix} / тиж.
                 </Text>
             </div>
@@ -74,7 +75,7 @@ function UsageSummaryHeader({
                     {unitSuffix}
                 </Text>
                 <Text textSize={textSizes.sm} className="text-muted-foreground">
-                    (~{usageItem.perDay}/день)
+                    (~{formatNumber(usageItem.perDay, 2)}/день)
                 </Text>
             </div>
         </div>

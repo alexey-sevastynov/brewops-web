@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
@@ -12,15 +12,10 @@ import { selectWorkspaceByCoffeeShopId } from "@/modules/workspace/model/workspa
 import { useCoffeeShopResourcePermissions } from "@/modules/coffee-shop/hooks/use-coffee-shop-resource-permissions";
 import { canManageCoffeeShopResource } from "@/modules/coffee-shop/utils/coffee-shop-permissions";
 import { KavappPlanRestrictedNotice } from "@/modules/kavapp-inventory/components/KavappPlanRestrictedNotice";
-import {
-    fetchKavappCatalog,
-    fetchKavappInventory,
-    fetchKavappUsageSummary,
-    fetchLatestKavappSnapshot,
-} from "@/modules/kavapp-inventory/services/kavapp-inventory-api";
+import { fetchKavappCatalog } from "@/modules/kavapp-inventory/services/kavapp-inventory-api";
+import { getAllKavappInventory } from "@/modules/kavapp-inventory/model/kavapp-inventory-thunks";
+import { buildUsageSummaryItems } from "@/modules/kavapp-inventory/utils/kavapp-usage-summary";
 import { KavappCatalogItem } from "@/modules/kavapp-inventory/types/kavapp-catalog-item";
-import { KavappInventoryResponse } from "@/modules/kavapp-inventory/types/kavapp-inventory-response";
-import { KavappUsageSummaryItem } from "@/modules/kavapp-inventory/types/kavapp-usage";
 import { createInventoryAlertRuleActionsColumn } from "@/modules/kavapp-inventory-alert-rules/configs/inventory-alert-rule-actions";
 import { inventoryAlertRuleColumns } from "@/modules/kavapp-inventory-alert-rules/configs/inventory-alert-rule-columns";
 import { InventoryAlertRule } from "@/modules/kavapp-inventory-alert-rules/types/inventory-alert-rule";
@@ -35,33 +30,19 @@ import { prepareRulePayload } from "@/modules/kavapp-inventory-alert-rules/compo
 
 function useAlertRuleModalContext(coffeeShopId: string, isRestricted: boolean) {
     const dispatch = useAppDispatch();
+    const inventory = useAppSelector((state) => state.kavappInventory.inventory);
     const [catalogItems, setCatalogItems] = useState<KavappCatalogItem[]>([]);
-    const [usageItems, setUsageItems] = useState<KavappUsageSummaryItem[]>([]);
-    const [inventory, setInventory] = useState<KavappInventoryResponse | null>(null);
-    const [inventoryUpdatedAt, setInventoryUpdatedAt] = useState<string | null>(null);
 
     useEffect(() => {
         if (isRestricted) return;
 
         dispatch(getAllInventoryAlertRules(coffeeShopId));
+        dispatch(getAllKavappInventory({ coffeeShopId }));
         fetchKavappCatalog(coffeeShopId).then(setCatalogItems);
-        fetchKavappUsageSummary(coffeeShopId)
-            .then(setUsageItems)
-            .catch(() => setUsageItems([]));
-        fetchKavappInventory(coffeeShopId)
-            .then((data) => {
-                setInventory(data);
-                setInventoryUpdatedAt(new Date().toISOString());
-            })
-            .catch(async () => {
-                const snapshot = await fetchLatestKavappSnapshot(coffeeShopId).catch(() => null);
-
-                if (snapshot) {
-                    setInventory(snapshot);
-                    setInventoryUpdatedAt(snapshot.syncDate);
-                }
-            });
     }, [dispatch, coffeeShopId, isRestricted]);
+
+    const usageItems = useMemo(() => buildUsageSummaryItems(inventory), [inventory]);
+    const inventoryUpdatedAt = inventory?.syncedAt ?? null;
 
     return { catalogItems, usageItems, inventory, inventoryUpdatedAt };
 }

@@ -16,4 +16,9 @@ export const kavappInventoryProps: Record<keyof KavappInventoryItem, string> = {
     orderid: nameOf<KavappInventoryItem>("orderid"),
     salePrice: nameOf<KavappInventoryItem>("salePrice"),
     saleCost: nameOf<KavappInventoryItem>("saleCost"),
+    pack: nameOf<KavappInventoryItem>("pack"),
+    packPrice: nameOf<KavappInventoryItem>("packPrice"),
+    groupName: nameOf<KavappInventoryItem>("groupName"),
+    usage: nameOf<KavappInventoryItem>("usage"),
+    daysLeft: nameOf<KavappInventoryItem>("daysLeft"),
 } as const;
