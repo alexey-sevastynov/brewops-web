@@ -103,6 +103,7 @@ export function OwnerWithdrawalResourceTable({ coffeeShopId }: WithCoffeeShopId)
                 fileName: "owner-withdrawals",
                 sheetName: routeLabels.ownerWithdrawals,
             }}
+            coffeeShopId={coffeeShopId}
         />
     );
 }

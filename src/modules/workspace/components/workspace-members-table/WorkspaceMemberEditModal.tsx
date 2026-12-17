@@ -13,6 +13,7 @@ import { ModalWindow } from "@/shared/ui/modal-window/ModalWindow";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 import { ShopAccessItemState } from "@/modules/workspace/types/shop-access-item-state";
 import { CoffeeShopAccessPicker } from "@/modules/workspace/components/CoffeeShopAccessPicker";
+import { AiAnalysisCapabilityToggle } from "@/modules/workspace/components/ai-analysis-capability-toggle/AiAnalysisCapabilityToggle";
 import { WorkspaceMember } from "@/modules/workspace/types/workspace-member";
 import { getWorkspaceMembers, updateWorkspaceMember } from "@/modules/workspace/model/workspace-thunks";
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
@@ -72,6 +73,12 @@ export function WorkspaceMemberEditModal({
                         options={getRoleOptions(isOwner)}
                     />
                 </div>
+
+                <AiAnalysisCapabilityToggle
+                    value={workspaceMemberEditForm.shopAccess}
+                    onChange={workspaceMemberEditForm.setShopAccess}
+                    isAdminRole={isAdminRole(workspaceMemberEditForm.role)}
+                />
 
                 <CoffeeShopAccessPicker
                     coffeeShops={coffeeShops}

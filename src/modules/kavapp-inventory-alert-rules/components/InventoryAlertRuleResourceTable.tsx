@@ -110,6 +110,7 @@ export function InventoryAlertRuleResourceTable({ coffeeShopId }: WithCoffeeShop
                     : undefined
             }
             deleteConfirmDescription="Ви дійсно хочете видалити це правило?"
+            coffeeShopId={coffeeShopId}
             stickyHeader={true}
             onCreate={permissions.canWrite ? handleCreate : undefined}
             onUpdate={permissions.canWrite ? handleUpdate : undefined}

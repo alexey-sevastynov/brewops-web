@@ -101,6 +101,7 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                     fileName: "daily-reports",
                     sheetName: routeLabels.dailyReports,
                 }}
+                coffeeShopId={coffeeShopId}
                 stickyHeader={true}
             >
                 {coffeeShopResourcePermissions.canWrite && (

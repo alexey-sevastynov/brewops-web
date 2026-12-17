@@ -62,6 +62,7 @@ export function FacilityExpenseResourceTable({ coffeeShopId }: WithCoffeeShopId)
             editTitle="Редагувати витрату закладу"
             deleteConfirmDescription="Ви дійсно хочете видалити эту витрату?"
             defaultValues={defaultFacilityExpenseValues}
+            coffeeShopId={coffeeShopId}
             stickyHeader={true}
             onCreate={
                 coffeeShopResourcePermissions.canWrite

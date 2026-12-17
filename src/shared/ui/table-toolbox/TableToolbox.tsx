@@ -7,7 +7,9 @@ import {
     TableExportFormat,
 } from "@/shared/lib/react-table/export/table-export-format";
 import { isNonEmptyArray } from "@/shared/utils/array";
+import { resourceNames } from "@/shared/constants/resource-names";
 import { TableAiAnalysisButton } from "@/modules/ai-analysis/components/table-ai-analysis-button/TableAiAnalysisButton";
+import { useCoffeeShopResourcePermissions } from "@/modules/coffee-shop/hooks/use-coffee-shop-resource-permissions";
 
 interface TableToolboxProps<TData> {
     reactTable: Table<TData>;
@@ -69,11 +71,18 @@ function TableToolboxActions<TData>({
     showAiAnalysis,
     children,
 }: TableToolboxActionsProps<TData>) {
+    const { coffeeShopId } = reactTable.options.meta ?? {};
+    const aiAnalysisPermissions = useCoffeeShopResourcePermissions(
+        coffeeShopId ?? "",
+        resourceNames.aiAnalysis,
+    );
+    const canShowAiAnalysis = showAiAnalysis && aiAnalysisPermissions.canRead;
+
     return (
         <div className="flex flex-wrap items-center gap-3">
             {hasData && (
                 <>
-                    {showAiAnalysis && <TableAiAnalysisButton reactTable={reactTable} />}
+                    {canShowAiAnalysis && <TableAiAnalysisButton reactTable={reactTable} />}
                     {showExport && <TableExportDropdown reactTable={reactTable} exportFormats={exportFormats} />}
                 </>
             )}

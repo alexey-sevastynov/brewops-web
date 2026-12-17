@@ -12,6 +12,7 @@ import { ModalWindow } from "@/shared/ui/modal-window/ModalWindow";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 import { CoffeeShopAccessPicker } from "@/modules/workspace/components/CoffeeShopAccessPicker";
+import { AiAnalysisCapabilityToggle } from "@/modules/workspace/components/ai-analysis-capability-toggle/AiAnalysisCapabilityToggle";
 import {
     createWorkspaceInvitation,
     getWorkspaceInvitations,
@@ -19,6 +20,7 @@ import {
 } from "@/modules/workspace/model/workspace-thunks";
 import { ShopAccessItemState } from "@/modules/workspace/types/shop-access-item-state";
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
+import { isAdminRole } from "@/modules/workspace/utils/guards";
 import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { defaultPermissions } from "@/modules/workspace/constants/default-permissions";
 
@@ -74,6 +76,12 @@ export function WorkspaceInviteModal({
                         options={getRoleOptions(isOwner)}
                     />
                 </div>
+
+                <AiAnalysisCapabilityToggle
+                    value={workspaceInviteForm.shopAccess}
+                    onChange={workspaceInviteForm.setShopAccess}
+                    isAdminRole={isAdminRole(workspaceInviteForm.role)}
+                />
 
                 <CoffeeShopAccessPicker
                     coffeeShops={coffeeShops}

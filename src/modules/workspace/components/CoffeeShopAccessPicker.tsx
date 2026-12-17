@@ -18,6 +18,13 @@ import {
     mandatoryReadPermissions,
     withMandatoryReadPermissions,
 } from "@/modules/workspace/constants/default-permissions";
+import { aiAnalysisPermission as aiAnalysisPermissionName } from "@/modules/workspace/components/ai-analysis-capability-toggle/AiAnalysisCapabilityToggle";
+
+// "AI-аналіз таблиць" керується окремим тумблером у секції "Додаткові можливості",
+// тому в сітці дозволів модулів його не показуємо.
+const moduleResourceNames = (Object.values(resourceNames) as ResourceName[]).filter(
+    (resource) => resource !== resourceNames.aiAnalysis,
+);
 
 interface CoffeeShopAccessPickerProps {
     coffeeShops: CoffeeShop[];
@@ -86,7 +93,7 @@ export function CoffeeShopAccessPicker({
     };
 
     const selectAllPermissionsForShop = (shopId: string) => {
-        const allPerms = Object.values(resourceNames).flatMap((key) => [
+        const allPerms = moduleResourceNames.flatMap((key) => [
             `${key}:${permissionActions.read}`,
             `${key}:${permissionActions.write}`,
             `${key}:${permissionActions.delete}`,
@@ -95,13 +102,18 @@ export function CoffeeShopAccessPicker({
             value.map((item) => {
                 if (item.coffeeShopId !== shopId) return item;
 
-                return { ...item, permissions: allPerms };
+                // "AI-аналіз таблиць" — окрема можливість, її не скидаємо разом з модулями.
+                const aiAnalysisPermission = item.permissions.includes(aiAnalysisPermissionName)
+                    ? [aiAnalysisPermissionName]
+                    : [];
+
+                return { ...item, permissions: [...allPerms, ...aiAnalysisPermission] };
             }),
         );
     };
 
     const selectReadOnlyPermissionsForShop = (shopId: string) => {
-        const readPerms = (Object.values(resourceNames) as ResourceName[]).map(
+        const readPerms = moduleResourceNames.map(
             (key) => `${key}:${permissionActions.read}`,
         );
         onChange(
@@ -118,7 +130,15 @@ export function CoffeeShopAccessPicker({
             value.map((item) => {
                 if (item.coffeeShopId !== shopId) return item;
 
-                return { ...item, permissions: [...mandatoryReadPermissions] };
+                // "AI-аналіз таблиць" — окрема можливість, її не скидаємо разом з модулями.
+                const aiAnalysisPermission = item.permissions.includes(aiAnalysisPermissionName)
+                    ? [aiAnalysisPermissionName]
+                    : [];
+
+                return {
+                    ...item,
+                    permissions: [...mandatoryReadPermissions, ...aiAnalysisPermission],
+                };
             }),
         );
     };
@@ -205,7 +225,7 @@ export function CoffeeShopAccessPicker({
                                     </div>
 
                                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                        {(Object.values(resourceNames) as ResourceName[]).map((resKey) => {
+                                        {moduleResourceNames.map((resKey) => {
                                             const readPerm = `${resKey}:${permissionActions.read}`;
                                             const writePerm = `${resKey}:${permissionActions.write}`;
                                             const deletePerm = `${resKey}:${permissionActions.delete}`;

@@ -82,6 +82,7 @@ export function ExpenseReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 fileName: "expense-reports",
                 sheetName: routeLabels.expenseReports,
             }}
+            coffeeShopId={coffeeShopId}
             stickyHeader={true}
         />
     );

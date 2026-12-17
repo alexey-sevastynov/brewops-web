@@ -14,5 +14,6 @@ declare module "@tanstack/react-table" {
         exportSheetName: string;
         tableTitle?: string;
         aiAnalysisProfile?: string;
+        coffeeShopId?: string;
     }
 }

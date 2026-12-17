@@ -82,6 +82,7 @@ export function EmployeeResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 fileName: "employees",
                 sheetName: routeLabels.employees,
             }}
+            coffeeShopId={coffeeShopId}
             stickyHeader={false}
         />
     );

@@ -54,6 +54,7 @@ export function InventoryAuditResourceTable({ coffeeShopId }: WithCoffeeShopId) 
             createTitle="Створити аудит інвентаризації"
             editTitle="Редагувати аудит інвентаризації"
             deleteConfirmDescription="Ви дійсно хочете видалити цей аудит інвентаризації?"
+            coffeeShopId={coffeeShopId}
             stickyHeader={true}
             onCreate={
                 coffeeShopResourcePermissions.canWrite

@@ -9,4 +9,5 @@ export const resourceLabels: Record<ResourceName, string> = {
     [resourceNames.ownerWithdrawals]: "Виведення коштів",
     [resourceNames.kavapp]: "Інтеграція KavApp",
     [resourceNames.statistics]: "Статистика",
+    [resourceNames.aiAnalysis]: "AI-аналіз таблиць",
 } as const;

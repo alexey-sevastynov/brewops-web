@@ -60,6 +60,7 @@ interface ResourceTableProps<T extends FieldValues> {
         sheetName: string;
     };
     aiAnalysisProfile?: string;
+    coffeeShopId?: string;
     stickyHeader?: boolean;
     children?: React.ReactNode;
     showPagination?: boolean;
@@ -89,6 +90,7 @@ export function ResourceTable<T extends FieldValues>({
     createActionsColumn,
     exportConfig,
     aiAnalysisProfile,
+    coffeeShopId,
     stickyHeader = false,
     children,
     showPagination = true,
@@ -133,6 +135,7 @@ export function ResourceTable<T extends FieldValues>({
             exportSheetName: exportConfig?.sheetName ?? title,
             tableTitle: title,
             aiAnalysisProfile,
+            coffeeShopId,
         },
     });
 
