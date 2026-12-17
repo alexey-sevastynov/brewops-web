@@ -110,6 +110,8 @@ export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
         meta: {
             exportFileName: "kavapp-inventory",
             exportSheetName: routeLabels.kavappInventory,
+            tableTitle: routeLabels.kavappInventory,
+            aiAnalysisProfile: "kavappInventory",
         },
     });
 

@@ -66,6 +66,7 @@ export const iconNames = {
     arrowRight: "arrowRight",
     sparkles: "sparkles",
     rotateCcw: "rotateCcw",
+    send: "send",
 } as const;
 
 export type IconName = (typeof iconNames)[keyof typeof iconNames];

@@ -12,5 +12,7 @@ declare module "@tanstack/react-table" {
     interface TableMeta<TData extends RowData> {
         exportFileName: string;
         exportSheetName: string;
+        tableTitle?: string;
+        aiAnalysisProfile?: string;
     }
 }

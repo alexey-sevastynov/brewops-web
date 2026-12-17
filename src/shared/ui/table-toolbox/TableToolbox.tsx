@@ -7,6 +7,7 @@ import {
     TableExportFormat,
 } from "@/shared/lib/react-table/export/table-export-format";
 import { isNonEmptyArray } from "@/shared/utils/array";
+import { TableAiAnalysisButton } from "@/modules/ai-analysis/components/table-ai-analysis-button/TableAiAnalysisButton";
 
 interface TableToolboxProps<TData> {
     reactTable: Table<TData>;
@@ -15,6 +16,16 @@ interface TableToolboxProps<TData> {
     exportFormats?: TableExportFormat[];
     showFilters?: boolean;
     showColumnVisibility?: boolean;
+    showAiAnalysis?: boolean;
+}
+
+interface TableToolboxActionsProps<TData> {
+    reactTable: Table<TData>;
+    hasData: boolean;
+    showExport: boolean;
+    exportFormats: TableExportFormat[];
+    showAiAnalysis: boolean;
+    children?: React.ReactNode;
 }
 
 export function TableToolbox<TData>({
@@ -24,6 +35,7 @@ export function TableToolbox<TData>({
     exportFormats = defaultTableExportFormats,
     showFilters = true,
     showColumnVisibility = true,
+    showAiAnalysis = true,
 }: TableToolboxProps<TData>) {
     const columns = reactTable.getAllColumns();
     const hasData = isNonEmptyArray(reactTable.getCoreRowModel().rows);
@@ -36,13 +48,36 @@ export function TableToolbox<TData>({
                     {showColumnVisibility && <TableColumnVisibilityDropdown columns={columns} />}
                 </div>
             )}
-
-            <div className="flex flex-wrap items-center gap-3">
-                {hasData && showExport && (
-                    <TableExportDropdown reactTable={reactTable} exportFormats={exportFormats} />
-                )}
+            <TableToolboxActions
+                reactTable={reactTable}
+                hasData={hasData}
+                showExport={showExport}
+                exportFormats={exportFormats}
+                showAiAnalysis={showAiAnalysis}
+            >
                 {children}
-            </div>
+            </TableToolboxActions>
+        </div>
+    );
+}
+
+function TableToolboxActions<TData>({
+    reactTable,
+    hasData,
+    showExport,
+    exportFormats,
+    showAiAnalysis,
+    children,
+}: TableToolboxActionsProps<TData>) {
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            {hasData && (
+                <>
+                    {showAiAnalysis && <TableAiAnalysisButton reactTable={reactTable} />}
+                    {showExport && <TableExportDropdown reactTable={reactTable} exportFormats={exportFormats} />}
+                </>
+            )}
+            {children}
         </div>
     );
 }

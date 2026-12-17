@@ -59,10 +59,12 @@ interface ResourceTableProps<T extends FieldValues> {
         fileName: string;
         sheetName: string;
     };
+    aiAnalysisProfile?: string;
     stickyHeader?: boolean;
     children?: React.ReactNode;
     showPagination?: boolean;
     showExport?: boolean;
+    showAiAnalysis?: boolean;
     exportFormats?: TableExportFormat[];
     showFilters?: boolean;
     showColumnVisibility?: boolean;
@@ -86,10 +88,12 @@ export function ResourceTable<T extends FieldValues>({
     onDelete,
     createActionsColumn,
     exportConfig,
+    aiAnalysisProfile,
     stickyHeader = false,
     children,
     showPagination = true,
     showExport = true,
+    showAiAnalysis = true,
     exportFormats,
     showFilters = true,
     showColumnVisibility = true,
@@ -124,12 +128,12 @@ export function ResourceTable<T extends FieldValues>({
         enableSorting: true,
         enableColumnResizing: true,
         columnResizeMode: "onChange",
-        meta: exportConfig
-            ? {
-                  exportFileName: exportConfig.fileName,
-                  exportSheetName: exportConfig.sheetName,
-              }
-            : undefined,
+        meta: {
+            exportFileName: exportConfig?.fileName ?? "table-export",
+            exportSheetName: exportConfig?.sheetName ?? title,
+            tableTitle: title,
+            aiAnalysisProfile,
+        },
     });
 
     return (
@@ -138,6 +142,7 @@ export function ResourceTable<T extends FieldValues>({
             <TableToolbox
                 reactTable={reactTable}
                 showExport={showExport}
+                showAiAnalysis={showAiAnalysis}
                 exportFormats={exportFormats}
                 showFilters={showFilters}
                 showColumnVisibility={showColumnVisibility}
