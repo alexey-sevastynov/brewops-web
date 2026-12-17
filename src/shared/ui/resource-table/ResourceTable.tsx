@@ -12,6 +12,11 @@ import {
     getPaginationRowModel,
 } from "@tanstack/react-table";
 import { useResourceTable } from "@/shared/lib/react-table/use-resource-table";
+import {
+    useTableStatePersistence,
+    useTableStateStorageKey,
+} from "@/shared/lib/react-table/use-table-state-persistence";
+import { getTableStateColumnDescriptors } from "@/shared/lib/react-table/table-state-persistence";
 import { Title } from "@/shared/ui/typography/title/Title";
 import { TableToolbox } from "@/shared/ui/table-toolbox/TableToolbox";
 import { Table } from "@/shared/ui/table/Table";
@@ -30,6 +35,7 @@ import {
 } from "@/shared/ui/resource-table/ResourceTable.funcs";
 import { defaultTablePageSize } from "@/shared/lib/react-table/constants";
 import { TableExportFormat } from "@/shared/lib/react-table/export/table-export-format";
+import { isNotNullish } from "@/shared/utils/guards";
 
 interface ResourceTableFormModalProps<T extends FieldValues> {
     formMode: FormMode;
@@ -61,6 +67,7 @@ interface ResourceTableProps<T extends FieldValues> {
     };
     aiAnalysisProfile?: string;
     coffeeShopId?: string;
+    tableKey?: string;
     stickyHeader?: boolean;
     children?: React.ReactNode;
     showPagination?: boolean;
@@ -91,6 +98,7 @@ export function ResourceTable<T extends FieldValues>({
     exportConfig,
     aiAnalysisProfile,
     coffeeShopId,
+    tableKey,
     stickyHeader = false,
     children,
     showPagination = true,
@@ -114,6 +122,22 @@ export function ResourceTable<T extends FieldValues>({
             onEdit: (item: T) => resourceTable.crud.setEditingItem(item),
         });
     }, [baseColumns, createActionsColumn, resourceTable.crud]);
+
+    const persistableColumns = useMemo(() => getTableStateColumnDescriptors(columns), [columns]);
+    const storageKey = useTableStateStorageKey(coffeeShopId, tableKey ?? exportConfig?.fileName);
+
+    useTableStatePersistence({
+        storageKey,
+        columns: persistableColumns,
+        tableState: resourceTable.tableViewState,
+        onHydrate: resourceTable.setTableViewState,
+        enabled: showFilters || showColumnVisibility,
+    });
+
+    const hasCreateHandler = isNotNullish(onCreate);
+    const hasDeleteHandler = isNotNullish(onDelete);
+    const hasUpdateHandler = isNotNullish(onUpdate);
+    const hasEditingItem = isNotNullish(resourceTable.crud.editingItem);
 
     const reactTable = useReactTable({
         data,
@@ -151,7 +175,7 @@ export function ResourceTable<T extends FieldValues>({
                 showColumnVisibility={showColumnVisibility}
             >
                 {children}
-                {onCreate &&
+                {hasCreateHandler &&
                     (renderFormModal ? (
                         renderFormModal({
                             formMode: formModes.create,
@@ -175,7 +199,7 @@ export function ResourceTable<T extends FieldValues>({
                         />
                     ) : null)}
             </TableToolbox>
-            {onDelete && (
+            {hasDeleteHandler && (
                 <DeleteConfirmModal
                     open={resourceTable.crud.isDeleteModalOpen}
                     onOpenChange={(open) => {
@@ -199,8 +223,8 @@ export function ResourceTable<T extends FieldValues>({
                     preventSwipeBack={preventSwipeBack}
                 />
             )}
-            {onUpdate &&
-                resourceTable.crud.editingItem &&
+            {hasUpdateHandler &&
+                hasEditingItem &&
                 (renderFormModal ? (
                     renderFormModal({
                         formMode: formModes.edit,

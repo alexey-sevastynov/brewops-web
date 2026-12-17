@@ -31,6 +31,7 @@ export const aiAnalysisLabels = {
 
 export const aiAnalysisLimits = {
     maxRows: 400,
+    maxCellChars: 600,
 } as const;
 
 export const aiAnalysisProfileKeys = {

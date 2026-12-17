@@ -30,6 +30,14 @@ export function isEmptyObject(obj: unknown) {
     return isObject(obj) && !Array.isArray(obj) && Object.keys(obj).length === 0;
 }
 
+export function isNullish(value: unknown): value is null | undefined {
+    return value === null || value === typeNames.undefined;
+}
+
+export function isNotNullish<T>(value: T): value is NonNullable<T> {
+    return !isNullish(value);
+}
+
 export function isDateRange(value: unknown): value is DateRange {
     return isObject(value) && (dateRangeProps.from in value || dateRangeProps.to in value);
 }

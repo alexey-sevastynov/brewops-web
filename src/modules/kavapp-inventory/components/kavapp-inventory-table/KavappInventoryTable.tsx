@@ -13,6 +13,12 @@ import {
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { useResourceTable } from "@/shared/lib/react-table/use-resource-table";
+import {
+    useTableStatePersistence,
+    useTableStateStorageKey,
+} from "@/shared/lib/react-table/use-table-state-persistence";
+import { getTableStateColumnDescriptors } from "@/shared/lib/react-table/table-state-persistence";
+import { kavappInventoryTableKey } from "@/modules/kavapp-inventory/constants/kavapp-inventory-props";
 import { createTableConfig } from "@/shared/lib/react-table/table-config";
 import { Title } from "@/shared/ui/typography/title/Title";
 import { routeLabels } from "@/shared/constants/route-labels";
@@ -92,6 +98,16 @@ export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
     }, [dispatch, coffeeShopId]);
 
     const resourceTable = useResourceTable<KavappInventoryItem>();
+    const persistableColumns = useMemo(() => getTableStateColumnDescriptors(kavappInventoryColumns), []);
+    const storageKey = useTableStateStorageKey(coffeeShopId, kavappInventoryTableKey);
+
+    useTableStatePersistence({
+        storageKey,
+        columns: persistableColumns,
+        tableState: resourceTable.tableViewState,
+        onHydrate: resourceTable.setTableViewState,
+    });
+
     const reactTable = useReactTable({
         data: filteredData,
         columns: kavappInventoryColumns,
@@ -108,7 +124,7 @@ export function KavappInventoryTable({ coffeeShopId }: WithCoffeeShopId) {
         enableColumnResizing: true,
         columnResizeMode: "onChange",
         meta: {
-            exportFileName: "kavapp-inventory",
+            exportFileName: kavappInventoryTableKey,
             exportSheetName: routeLabels.kavappInventory,
             tableTitle: routeLabels.kavappInventory,
             aiAnalysisProfile: "kavappInventory",

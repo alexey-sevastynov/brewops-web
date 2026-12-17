@@ -4,7 +4,7 @@ import {
     getExportColumns,
     getExportRows,
 } from "@/shared/lib/react-table/export/table-export-data";
-import { isDate } from "@/shared/utils/guards";
+import { isDate, isNullish, isNumber, isObject, isString } from "@/shared/utils/guards";
 import { aiAnalysisLimits } from "@/modules/ai-analysis/constants/ai-analysis-labels";
 import type {
     TableAnalysisPayload,
@@ -126,11 +126,25 @@ function buildRowObject<TData>(row: Row<TData>, columns: Column<TData>[]) {
 }
 
 function normalizeCellValue(value: unknown) {
-    if (value === undefined || value === null) return null;
+    if (isNullish(value)) return null;
 
     if (isDate(value)) return Number.isNaN(value.getTime()) ? null : value.toISOString();
 
-    if (typeof value === "number" && Number.isNaN(value)) return null;
+    if (isNumber(value) && Number.isNaN(value)) return null;
+
+    if (isObject(value)) return stringifyCellObject(value);
+
+    if (isString(value) && value.length > aiAnalysisLimits.maxCellChars) {
+        return `${value.slice(0, aiAnalysisLimits.maxCellChars)}…`;
+    }
 
     return value;
+}
+
+function stringifyCellObject(value: object) {
+    try {
+        return JSON.stringify(value);
+    } catch {
+        return String(value);
+    }
 }
