@@ -7,3 +7,5 @@ export const kavappCategoryKeys = {
 } as const;
 
 export type KavappCategoryKey = (typeof kavappCategoryKeys)[keyof typeof kavappCategoryKeys];
+
+export const kavappCategoryKeysList = Object.values(kavappCategoryKeys);

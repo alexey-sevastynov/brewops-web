@@ -165,6 +165,13 @@ function getCoffeeShopSidebarNavigationItems(
                       label: routeLabels.kavappInventory,
                       resourceKey: resourceNames.kavapp,
                   },
+                  {
+                      href: routeKeys.kavappPrimeCost(coffeeShopId),
+                      iconName: iconNames.percent,
+                      iconColor: iconColors.destructive,
+                      label: routeLabels.kavappPrimeCost,
+                      resourceKey: resourceNames.kavapp,
+                  },
               ]
             : []),
     ];

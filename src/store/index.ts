@@ -8,6 +8,7 @@ import inventoryAuditReducer from "@/modules/inventory-audit/model/inventory-aud
 import ownerWithdrawalReducer from "@/modules/owner-withdrawal/model/owner-withdrawal-slice";
 import statisticsReducers from "@/modules/statistics/model/statistics-slice";
 import kavappInventoryReducer from "@/modules/kavapp-inventory/model/kavapp-inventory-slice";
+import kavappPrimeCostReducer from "@/modules/kavapp-prime-cost/model/kavapp-prime-cost-slice";
 import inventoryAlertRuleReducer from "@/modules/kavapp-inventory-alert-rules/model/inventory-alert-rule-slice";
 import workspaceReducer from "@/modules/workspace/model/workspace-slice";
 import coffeeShopReducer from "@/modules/coffee-shop/model/coffee-shop-slice";
@@ -25,6 +26,7 @@ export const store = configureStore({
         ownerWithdrawal: ownerWithdrawalReducer,
         statistics: statisticsReducers,
         kavappInventory: kavappInventoryReducer,
+        kavappPrimeCost: kavappPrimeCostReducer,
         inventoryAlertRules: inventoryAlertRuleReducer,
         workspace: workspaceReducer,
         coffeeShop: coffeeShopReducer,

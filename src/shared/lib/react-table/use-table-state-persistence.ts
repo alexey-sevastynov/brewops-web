@@ -38,11 +38,14 @@ export function useTableStatePersistence({
     onHydrate,
     enabled = true,
 }: UseTableStatePersistenceProps) {
-    const isHydratedRef = useRef(false);
+    const hydratedStorageKeyRef = useRef<string | null>(null);
+    const preHydrationStateRef = useRef<TableViewState | null>(null);
+    const tableStateRef = useRef(tableState);
     const columnsRef = useRef(columns);
     const onHydrateRef = useRef(onHydrate);
 
     useEffect(() => {
+        tableStateRef.current = tableState;
         columnsRef.current = columns;
         onHydrateRef.current = onHydrate;
     });
@@ -54,12 +57,15 @@ export function useTableStatePersistence({
 
         const storedTableState = storageKey ? readTableState(storageKey, columnsRef.current) : null;
 
+        preHydrationStateRef.current = tableStateRef.current;
+        hydratedStorageKeyRef.current = storageKey;
         onHydrateRef.current({ ...emptyTableViewState, ...storedTableState });
-        isHydratedRef.current = true;
     }, [enabled, storageKey, columnsSignature]);
 
     useEffect(() => {
-        if (!enabled || !storageKey || !isHydratedRef.current) return;
+        if (!enabled || !storageKey || hydratedStorageKeyRef.current !== storageKey) return;
+
+        if (tableState === preHydrationStateRef.current) return;
 
         writeTableState(storageKey, tableState);
     }, [enabled, storageKey, tableState]);

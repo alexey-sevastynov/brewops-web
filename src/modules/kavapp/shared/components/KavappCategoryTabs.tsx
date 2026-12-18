@@ -1,18 +1,23 @@
 "use client";
 
 import { cn } from "@/shared/lib/cn";
-import { KavappCategoryKey, kavappCategoryKeys } from "@/modules/kavapp/shared/enums/kavapp-category-key";
-import { kavappCategoryLabels } from "@/modules/kavapp/shared/constants/kavapp-category-labels";
 
-interface KavappCategoryTabsProps {
-    activeCategory: KavappCategoryKey;
-    onCategoryChange: (category: KavappCategoryKey) => void;
+interface KavappCategoryTabsProps<TKey extends string> {
+    activeCategory: TKey;
+    categoryKeys: readonly TKey[];
+    categoryLabels: Record<TKey, string>;
+    onCategoryChange: (category: TKey) => void;
 }
 
-export function KavappCategoryTabs({ activeCategory, onCategoryChange }: KavappCategoryTabsProps) {
+export function KavappCategoryTabs<TKey extends string>({
+    activeCategory,
+    categoryKeys,
+    categoryLabels,
+    onCategoryChange,
+}: KavappCategoryTabsProps<TKey>) {
     return (
         <div className="bg-secondary flex gap-1 overflow-x-auto rounded-xl p-1">
-            {Object.values(kavappCategoryKeys).map((categoryKey) => (
+            {categoryKeys.map((categoryKey) => (
                 <button
                     key={categoryKey}
                     type="button"
@@ -24,7 +29,7 @@ export function KavappCategoryTabs({ activeCategory, onCategoryChange }: KavappC
                             : "text-muted-foreground hover:text-foreground",
                     )}
                 >
-                    {kavappCategoryLabels[categoryKey]}
+                    {categoryLabels[categoryKey]}
                 </button>
             ))}
         </div>

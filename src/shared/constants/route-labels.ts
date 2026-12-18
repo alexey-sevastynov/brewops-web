@@ -10,6 +10,7 @@ export const routeLabels = {
     ownerWithdrawals: "Виведення коштів власника",
     kavappInventory: "Наявність товару на торговій точці",
     kavappInventoryAlertRules: "Правила сповіщень",
+    kavappPrimeCost: "Собівартість позицій",
     settings: "Налаштування",
     workspaceSettings: "Робочий простір",
     profileSettings: "Профіль",
