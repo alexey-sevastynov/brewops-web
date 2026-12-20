@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { Button } from "@/shared/ui/button/Button";
 import { buttonVariantKeys } from "@/shared/ui/button/button-variant-keys";
@@ -22,6 +22,7 @@ import {
 import { workspaceRoleKeys } from "@/modules/workspace/constants/workspace-role-keys";
 import { WorkspaceRoleKey } from "@/modules/workspace/types/workspace-role-key";
 import { isAdminRole } from "@/modules/workspace/utils/guards";
+import { getCoffeeShopsKey } from "@/modules/workspace/utils/coffee-shops-key";
 import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 
 interface WorkspaceInvitationEditModalProps {
@@ -33,6 +34,14 @@ interface WorkspaceInvitationEditModalProps {
     isOwner: boolean;
 }
 
+interface WorkspaceInvitationEditFormProps {
+    invitation: WorkspaceInvitation | null;
+    workspaceId: string;
+    coffeeShops: CoffeeShop[];
+    isOwner: boolean;
+    onOpenChange: VoidFunc<boolean>;
+}
+
 export function WorkspaceInvitationEditModal({
     open,
     onOpenChange,
@@ -41,13 +50,6 @@ export function WorkspaceInvitationEditModal({
     coffeeShops,
     isOwner,
 }: WorkspaceInvitationEditModalProps) {
-    const workspaceInvitationEditForm = useWorkspaceInvitationEditForm(
-        invitation,
-        workspaceId,
-        coffeeShops,
-        onOpenChange,
-    );
-
     return (
         <ModalWindow
             open={open}
@@ -56,64 +58,90 @@ export function WorkspaceInvitationEditModal({
             description={`Змініть email, роль та доступи для ${invitation?.email ?? "учасника"}.`}
             size="lg"
         >
-            <form onSubmit={workspaceInvitationEditForm.handleSubmit} className="space-y-6">
-                {workspaceInvitationEditForm.error && (
-                    <div className="flex items-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-500">
-                        <Icon name={iconNames.shieldAlert} />
-                        {workspaceInvitationEditForm.error}
-                    </div>
-                )}
-
-                <MRInput
-                    label="Email користувача"
-                    type="email"
-                    required
-                    value={workspaceInvitationEditForm.email}
-                    onChange={(e) => workspaceInvitationEditForm.setEmail(e.target.value)}
-                />
-
-                <div className="space-y-2">
-                    <label className="text-muted-foreground text-xs font-semibold uppercase">
-                        Роль у команді
-                    </label>
-                    <Select
-                        value={workspaceInvitationEditForm.role}
-                        onValueChange={(val) => workspaceInvitationEditForm.setRole(val as WorkspaceRoleKey)}
-                        options={getRoleOptions(isOwner)}
-                    />
-                </div>
-
-                <AiAnalysisCapabilityToggle
-                    value={workspaceInvitationEditForm.shopAccess}
-                    onChange={workspaceInvitationEditForm.setShopAccess}
-                    isAdminRole={isAdminRole(workspaceInvitationEditForm.role)}
-                />
-
-                <CoffeeShopAccessPicker
-                    coffeeShops={coffeeShops}
-                    workspaceRole={workspaceInvitationEditForm.role}
-                    value={workspaceInvitationEditForm.shopAccess}
-                    onChange={workspaceInvitationEditForm.setShopAccess}
-                />
-
-                <div className="border-border/40 mt-6 flex justify-end gap-3 border-t pt-2">
-                    <Button
-                        type="button"
-                        variant={buttonVariantKeys.secondary}
-                        onClick={() => onOpenChange(false)}
-                        text="Скасувати"
-                        className="h-10 text-sm"
-                    />
-                    <Button
-                        type="submit"
-                        variant={buttonVariantKeys.primary}
-                        loading={workspaceInvitationEditForm.loading}
-                        text="Зберегти"
-                        className="h-10 text-sm"
-                    />
-                </div>
-            </form>
+            <WorkspaceInvitationEditForm
+                key={`${invitation?._id ?? "empty"}:${getCoffeeShopsKey(coffeeShops)}`}
+                invitation={invitation}
+                workspaceId={workspaceId}
+                coffeeShops={coffeeShops}
+                isOwner={isOwner}
+                onOpenChange={onOpenChange}
+            />
         </ModalWindow>
+    );
+}
+
+function WorkspaceInvitationEditForm({
+    invitation,
+    workspaceId,
+    coffeeShops,
+    isOwner,
+    onOpenChange,
+}: WorkspaceInvitationEditFormProps) {
+    const workspaceInvitationEditForm = useWorkspaceInvitationEditForm(
+        invitation,
+        workspaceId,
+        coffeeShops,
+        onOpenChange,
+    );
+
+    return (
+        <form onSubmit={workspaceInvitationEditForm.handleSubmit} className="space-y-6">
+            {workspaceInvitationEditForm.error && (
+                <div className="flex items-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-500">
+                    <Icon name={iconNames.shieldAlert} />
+                    {workspaceInvitationEditForm.error}
+                </div>
+            )}
+
+            <MRInput
+                label="Email користувача"
+                type="email"
+                required
+                value={workspaceInvitationEditForm.email}
+                onChange={(e) => workspaceInvitationEditForm.setEmail(e.target.value)}
+            />
+
+            <div className="space-y-2">
+                <label className="text-muted-foreground text-xs font-semibold uppercase">
+                    Роль у команді
+                </label>
+                <Select
+                    value={workspaceInvitationEditForm.role}
+                    onValueChange={(val) => workspaceInvitationEditForm.setRole(val as WorkspaceRoleKey)}
+                    options={getRoleOptions(isOwner)}
+                />
+            </div>
+
+            <AiAnalysisCapabilityToggle
+                value={workspaceInvitationEditForm.shopAccess}
+                onChange={workspaceInvitationEditForm.setShopAccess}
+                isAdminRole={isAdminRole(workspaceInvitationEditForm.role)}
+            />
+
+            <CoffeeShopAccessPicker
+                coffeeShops={coffeeShops}
+                workspaceRole={workspaceInvitationEditForm.role}
+                value={workspaceInvitationEditForm.shopAccess}
+                onChange={workspaceInvitationEditForm.setShopAccess}
+            />
+
+            <div className="border-border/40 mt-6 flex justify-end gap-3 border-t pt-2">
+                <Button
+                    type="button"
+                    variant={buttonVariantKeys.secondary}
+                    onClick={() => onOpenChange(false)}
+                    text="Скасувати"
+                    className="h-10 text-sm"
+                />
+                <Button
+                    type="submit"
+                    variant={buttonVariantKeys.primary}
+                    loading={workspaceInvitationEditForm.loading}
+                    text="Зберегти"
+                    className="h-10 text-sm"
+                />
+            </div>
+        </form>
     );
 }
 
@@ -157,6 +185,12 @@ const getInitialShopAccess = (
     return [];
 };
 
+const getInitialRole = (invitation: WorkspaceInvitation | null): WorkspaceRoleKey => {
+    const normalizedRole = invitation?.role?.toLowerCase();
+
+    return normalizedRole === workspaceRoleKeys.admin ? workspaceRoleKeys.admin : workspaceRoleKeys.custom;
+};
+
 function useWorkspaceInvitationEditForm(
     invitation: WorkspaceInvitation | null,
     workspaceId: string,
@@ -164,24 +198,14 @@ function useWorkspaceInvitationEditForm(
     onOpenChange: (open: boolean) => void,
 ) {
     const dispatch = useAppDispatch();
-    const [email, setEmail] = useState("");
-    const [role, setRole] = useState<WorkspaceRoleKey>(workspaceRoleKeys.custom);
-    const [shopAccess, setShopAccess] = useState<ShopAccessItemState[]>([]);
+    const initialRole = getInitialRole(invitation);
+    const [email, setEmail] = useState(invitation?.email ?? "");
+    const [role, setRole] = useState<WorkspaceRoleKey>(initialRole);
+    const [shopAccess, setShopAccess] = useState<ShopAccessItemState[]>(() =>
+        invitation ? getInitialShopAccess(invitation, coffeeShops, initialRole) : [],
+    );
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-
-    useEffect(() => {
-        if (!invitation) return;
-
-        setEmail(invitation.email);
-        const normalizedRole = invitation.role?.toLowerCase();
-        const initialRole =
-            normalizedRole === workspaceRoleKeys.admin ? workspaceRoleKeys.admin : workspaceRoleKeys.custom;
-
-        setRole(initialRole);
-        setShopAccess(getInitialShopAccess(invitation, coffeeShops, initialRole));
-        setError("");
-    }, [invitation, coffeeShops]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

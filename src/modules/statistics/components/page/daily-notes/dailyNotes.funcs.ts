@@ -10,7 +10,7 @@ export function isSingleDayPeriod(dateRange: DateRange): boolean {
     return isSameDay(dateRange.from, dateRange.to);
 }
 
-export function getDailyNoteEmployeeName(report: DailyReport): string | undefined {
+export function getDailyNoteEmployeeName(report: DailyReport<Employee | string>): string | undefined {
     if (!report.employee || typeof report.employee !== "object") {
         return undefined;
     }

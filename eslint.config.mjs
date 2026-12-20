@@ -28,6 +28,7 @@ export default [
             "dist",
             "build",
             ".next",
+            "vitest.config.mts",
         ],
     },
     ...compat
@@ -41,10 +42,10 @@ export default [
         )
         .map((config) => ({
             ...config,
-            files: ["**/*.ts", "**/*.tsx"],
+            files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
         })),
     {
-        files: ["**/*.ts", "**/*.tsx"],
+        files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
         plugins: {
             "react-compiler": reactCompiler,
             react: react,

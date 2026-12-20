@@ -31,7 +31,7 @@ export function isEmptyObject(obj: unknown) {
 }
 
 export function isNullish(value: unknown): value is null | undefined {
-    return value === null || value === typeNames.undefined;
+    return value === null || value === undefined;
 }
 
 export function isNotNullish<T>(value: T): value is NonNullable<T> {
