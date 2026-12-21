@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, UseFormSetValue } from "react-hook-form";
 import { AppDispatch } from "@/store";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
+import { Workspace } from "@/modules/workspace/types/workspace";
+import { isFreePlan } from "@/modules/workspace/utils/guards";
 import { Employee } from "@/modules/employee/types/employee";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
 import { formatDateToIsoDate, getTodayDate } from "@/shared/utils/date";
@@ -9,6 +11,7 @@ import { appToast } from "@/shared/lib/toast";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { selectCoffeeShopById } from "@/modules/coffee-shop/model/coffee-shop-selectors";
+import { selectWorkspaceByCoffeeShopId } from "@/modules/workspace/model/workspace-selectors";
 import { getAllEmployees } from "@/modules/employee/model/employee-thunks";
 import {
     createDailyReport,
@@ -21,6 +24,12 @@ import { dailyReportProps } from "@/modules/daily-report/constants/daily-report-
 
 export function hasKavappIntegration(coffeeShop?: CoffeeShop): boolean {
     return Boolean(coffeeShop?.kavappEmail?.trim() && coffeeShop?.kavappPointId?.trim());
+}
+
+export function canSyncKavappSales(coffeeShop?: CoffeeShop, workspace?: Workspace): boolean {
+    if (!hasKavappIntegration(coffeeShop)) return false;
+
+    return workspace ? !isFreePlan(workspace.planKey) : true;
 }
 
 export function getModalTitle(isEdit: boolean): string {
@@ -57,6 +66,10 @@ export function getInitialFormData(reportToEdit?: DailyReport): Partial<DailyRep
         productWriteOffs: reportToEdit.productWriteOffs,
         employeeBonus: reportToEdit.employeeBonus,
         description: reportToEdit.description ?? "",
+        totalChecks: reportToEdit.totalChecks,
+        averageCheck: reportToEdit.averageCheck,
+        totalItemsSold: reportToEdit.totalItemsSold,
+        itemsPerCheck: reportToEdit.itemsPerCheck,
     };
 }
 
@@ -109,6 +122,22 @@ export async function executeKavappSync({
             shouldDirty: true,
         });
         setValue(dailyReportProps.productWriteOffs as keyof DailyReport, data.productWriteOffs, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        setValue(dailyReportProps.totalChecks as keyof DailyReport, data.totalChecks, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        setValue(dailyReportProps.averageCheck as keyof DailyReport, data.averageCheck, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        setValue(dailyReportProps.totalItemsSold as keyof DailyReport, data.totalItemsSold, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        setValue(dailyReportProps.itemsPerCheck as keyof DailyReport, data.itemsPerCheck, {
             shouldValidate: true,
             shouldDirty: true,
         });
@@ -190,12 +219,13 @@ export function useDailyReportModal({
     const dispatch = useAppDispatch();
     const employees = useAppSelector((state) => state.employee.data);
     const coffeeShop = useAppSelector((state) => selectCoffeeShopById(state, coffeeShopId));
+    const workspace = useAppSelector((state) => selectWorkspaceByCoffeeShopId(state, coffeeShopId));
 
     const [isSyncing, setIsSyncing] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const isEdit = Boolean(reportToEdit);
-    const canSyncKavapp = hasKavappIntegration(coffeeShop);
+    const canSyncKavapp = canSyncKavappSales(coffeeShop, workspace);
     const selectedEmployeeId =
         typeof reportToEdit?.employee === "string"
             ? reportToEdit.employee

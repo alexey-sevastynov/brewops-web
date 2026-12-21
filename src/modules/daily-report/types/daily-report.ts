@@ -19,4 +19,8 @@ export interface DailyReport<TEmployee = string> extends WithObjectId, EntityTim
     writeOffPercent?: number;
     cashPercent?: number;
     terminalPercent?: number;
+    totalChecks?: number;
+    averageCheck?: number;
+    totalItemsSold?: number;
+    itemsPerCheck?: number;
 }

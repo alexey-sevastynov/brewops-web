@@ -19,6 +19,10 @@ export const dailyReportLabels: Record<keyof DailyReport, string> = {
     writeOffPercent: "Відсоток списання",
     cashPercent: "Відсоток готівки",
     terminalPercent: "Відсоток терміналу",
+    totalChecks: "Кількість чеків",
+    averageCheck: "Середній чек",
+    totalItemsSold: "Продано позицій",
+    itemsPerCheck: "Позицій у чеку",
     createdAt: "Створено",
     updatedAt: "Оновлено",
 } as const;

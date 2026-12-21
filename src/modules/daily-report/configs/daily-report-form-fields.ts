@@ -56,4 +56,28 @@ export const dailyReportFormFields: ResourceField<DailyReport>[] = [
         maxLength: dailyReportDescriptionMaxLength,
         placeholder: dailyReportDescriptionPlaceholder,
     },
+    {
+        name: dailyReportProps.totalChecks as keyof DailyReport,
+        label: dailyReportLabels.totalChecks,
+        type: resourceFieldTypes.number,
+        disabled: true,
+    },
+    {
+        name: dailyReportProps.averageCheck as keyof DailyReport,
+        label: dailyReportLabels.averageCheck,
+        type: resourceFieldTypes.number,
+        disabled: true,
+    },
+    {
+        name: dailyReportProps.totalItemsSold as keyof DailyReport,
+        label: dailyReportLabels.totalItemsSold,
+        type: resourceFieldTypes.number,
+        disabled: true,
+    },
+    {
+        name: dailyReportProps.itemsPerCheck as keyof DailyReport,
+        label: dailyReportLabels.itemsPerCheck,
+        type: resourceFieldTypes.number,
+        disabled: true,
+    },
 ];

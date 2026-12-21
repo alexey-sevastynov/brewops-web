@@ -27,6 +27,10 @@ interface DailyReportKavappSyncData {
     terminalRevenue: number;
     costOfGoods: number;
     productWriteOffs: number;
+    totalChecks: number;
+    averageCheck: number;
+    totalItemsSold: number;
+    itemsPerCheck: number;
 }
 
 interface FetchKavappSyncPayload extends WithCoffeeShopId {

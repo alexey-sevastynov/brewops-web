@@ -1,6 +1,7 @@
 import type { UseFormSetValue } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+    canSyncKavappSales,
     executeKavappSync,
     executeReportSubmit,
     getEmployeeSelectOptions,
@@ -22,6 +23,8 @@ import type { AppDispatch } from "@/store";
 import { createCoffeeShop } from "@/test/factories/coffee-shop.factory";
 import { createDailyReport } from "@/test/factories/daily-report.factory";
 import { createEmployee } from "@/test/factories/employee.factory";
+import { createWorkspace } from "@/test/factories/workspace.factory";
+import { workspacePlanKeys } from "@/modules/workspace/constants/workspace-plan-keys";
 
 vi.mock("@/modules/daily-report/model/daily-report-thunks", () => ({
     createDailyReport: vi.fn((arg: unknown) => ({ type: "createDailyReport", arg })),
@@ -64,6 +67,33 @@ describe("hasKavappIntegration", () => {
             hasKavappIntegration(createCoffeeShop({ kavappEmail: "   ", kavappPointId: "1" })),
         ).toBe(false);
         expect(hasKavappIntegration(createCoffeeShop())).toBe(false);
+    });
+});
+
+describe("canSyncKavappSales", () => {
+    const integratedCoffeeShop = createCoffeeShop({ kavappEmail: "a@b.c", kavappPointId: "1" });
+
+    it("requires kavapp integration", () => {
+        expect(canSyncKavappSales(createCoffeeShop(), createWorkspace({ planKey: workspacePlanKeys.pro }))).toBe(
+            false,
+        );
+        expect(canSyncKavappSales(undefined, createWorkspace({ planKey: workspacePlanKeys.pro }))).toBe(false);
+    });
+
+    it("blocks sync on free plan and allows it on paid plans", () => {
+        expect(
+            canSyncKavappSales(integratedCoffeeShop, createWorkspace({ planKey: workspacePlanKeys.free })),
+        ).toBe(false);
+        expect(
+            canSyncKavappSales(integratedCoffeeShop, createWorkspace({ planKey: workspacePlanKeys.pro })),
+        ).toBe(true);
+        expect(
+            canSyncKavappSales(integratedCoffeeShop, createWorkspace({ planKey: workspacePlanKeys.business })),
+        ).toBe(true);
+    });
+
+    it("allows sync when workspace is not loaded", () => {
+        expect(canSyncKavappSales(integratedCoffeeShop, undefined)).toBe(true);
     });
 });
 
@@ -124,6 +154,24 @@ describe("getInitialFormData", () => {
             employeeBonus: 100,
             description: "Гарна зміна",
         });
+    });
+
+    it("keeps stored kavapp metrics from report to edit", () => {
+        const report = createDailyReport({
+            totalChecks: 120,
+            averageCheck: 250.5,
+            totalItemsSold: 340,
+            itemsPerCheck: 2.83,
+        });
+
+        expect(getInitialFormData(report)).toEqual(
+            expect.objectContaining({
+                totalChecks: 120,
+                averageCheck: 250.5,
+                totalItemsSold: 340,
+                itemsPerCheck: 2.83,
+            }),
+        );
     });
 });
 
@@ -231,13 +279,17 @@ describe("executeReportSubmit updating", () => {
 describe("executeKavappSync", () => {
     const coffeeShopId = "coffee-shop-1";
 
-    it("fills revenue and cost fields from Kavapp response", async () => {
+    it("fills revenue, cost and check fields from Kavapp response", async () => {
         const dispatch = createDispatch(() =>
             Promise.resolve({
                 cashRevenue: 100,
                 terminalRevenue: 200,
                 costOfGoods: 30,
                 productWriteOffs: 5,
+                totalChecks: 12,
+                averageCheck: 25,
+                totalItemsSold: 36,
+                itemsPerCheck: 3,
             }),
         );
         const setValue = vi.fn() as unknown as UseFormSetValue<DailyReport>;
@@ -268,6 +320,22 @@ describe("executeKavappSync", () => {
             shouldDirty: true,
         });
         expect(setValue).toHaveBeenCalledWith(dailyReportProps.productWriteOffs, 5, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        expect(setValue).toHaveBeenCalledWith(dailyReportProps.totalChecks, 12, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        expect(setValue).toHaveBeenCalledWith(dailyReportProps.averageCheck, 25, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        expect(setValue).toHaveBeenCalledWith(dailyReportProps.totalItemsSold, 36, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+        expect(setValue).toHaveBeenCalledWith(dailyReportProps.itemsPerCheck, 3, {
             shouldValidate: true,
             shouldDirty: true,
         });

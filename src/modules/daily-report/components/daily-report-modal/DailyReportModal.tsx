@@ -59,6 +59,7 @@ export function DailyReportModal({
                     errors={errors}
                     highlightDates={highlightDates}
                     employeeOptions={employeeOptions}
+                    canSyncKavapp={canSyncKavapp}
                 />
                 <DailyReportModalFooter
                     onCancel={() => onOpenChange(false)}

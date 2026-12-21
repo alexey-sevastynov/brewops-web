@@ -9,6 +9,7 @@ import { Option } from "@/shared/types/ui/option";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
 import { DailyReportRevenueFields } from "@/modules/daily-report/components/daily-report-modal/DailyReportRevenueFields";
 import { DailyReportCostFields } from "@/modules/daily-report/components/daily-report-modal/DailyReportCostFields";
+import { DailyReportCheckFields } from "@/modules/daily-report/components/daily-report-modal/DailyReportCheckFields";
 import { dailyReportProps } from "@/modules/daily-report/constants/daily-report-props";
 import {
     dailyReportDescriptionMaxLength,
@@ -20,6 +21,7 @@ interface DailyReportFormFieldsProps {
     errors: FieldErrors<DailyReport>;
     highlightDates?: Date[];
     employeeOptions: Option[];
+    canSyncKavapp: boolean;
 }
 
 export function DailyReportFormFields({
@@ -27,6 +29,7 @@ export function DailyReportFormFields({
     errors,
     highlightDates,
     employeeOptions,
+    canSyncKavapp,
 }: DailyReportFormFieldsProps) {
     return (
         <>
@@ -56,6 +59,8 @@ export function DailyReportFormFields({
 
             <DailyReportRevenueFields control={control} errors={errors} />
             <DailyReportCostFields control={control} errors={errors} />
+
+            {canSyncKavapp && <DailyReportCheckFields control={control} errors={errors} />}
 
             <ResourceInputField
                 field={{

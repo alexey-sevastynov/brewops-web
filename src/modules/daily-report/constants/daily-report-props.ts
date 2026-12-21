@@ -20,6 +20,10 @@ export const dailyReportProps: Record<keyof DailyReport, string> = {
     writeOffPercent: nameOf<DailyReport>("writeOffPercent"),
     cashPercent: nameOf<DailyReport>("cashPercent"),
     terminalPercent: nameOf<DailyReport>("terminalPercent"),
+    totalChecks: nameOf<DailyReport>("totalChecks"),
+    averageCheck: nameOf<DailyReport>("averageCheck"),
+    totalItemsSold: nameOf<DailyReport>("totalItemsSold"),
+    itemsPerCheck: nameOf<DailyReport>("itemsPerCheck"),
     createdAt: nameOf<DailyReport>("createdAt"),
     updatedAt: nameOf<DailyReport>("updatedAt"),
 } as const;

@@ -11,7 +11,9 @@ import {
 } from "@/shared/lib/react-table/column/create-table-column";
 import { CurrencyCell } from "@/shared/ui/table/table-body/table-row/currency-cell/CurrencyCell";
 import { PercentCell } from "@/shared/ui/table/table-body/table-row/percent-cell/PercentCell";
+import { NumberCell } from "@/shared/ui/table/table-body/table-row/number-cell/NumberCell";
 import { CurrencyFooterCell } from "@/shared/ui/table/table-footer/currency-footer-cell/CurrencyFooterCell";
+import { NumberFooterCell } from "@/shared/ui/table/table-footer/number-footer-cell/NumberFooterCell";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import { DailyReportDescriptionCell } from "@/modules/daily-report/components/daily-report-resource-table/DailyReportDescriptionCell";
 
@@ -172,6 +174,48 @@ const baseDailyReportColumns: ColumnDef<DailyReport>[] = [
         cell: (cellInfo) => <PercentCell cellInfo={cellInfo} />,
         meta: {
             label: dailyReportLabels.terminalPercent,
+            resourceFieldType: resourceFieldTypes.number,
+            filterable: false,
+        },
+    }),
+    createTableColumn({
+        accessorKey: dailyReportProps.totalChecks,
+        header: () => <div className="w-full text-right">{dailyReportLabels.totalChecks}</div>,
+        cell: (cellInfo) => <NumberCell cellInfo={cellInfo} />,
+        footer: (props) => <NumberFooterCell {...props} />,
+        meta: {
+            label: dailyReportLabels.totalChecks,
+            resourceFieldType: resourceFieldTypes.number,
+            filterable: false,
+        },
+    }),
+    createTableColumn({
+        accessorKey: dailyReportProps.averageCheck,
+        header: () => <div className="w-full text-right">{dailyReportLabels.averageCheck}</div>,
+        cell: (cellInfo) => <CurrencyCell cellInfo={cellInfo} />,
+        meta: {
+            label: dailyReportLabels.averageCheck,
+            resourceFieldType: resourceFieldTypes.number,
+            filterable: false,
+        },
+    }),
+    createTableColumn({
+        accessorKey: dailyReportProps.totalItemsSold,
+        header: () => <div className="w-full text-right">{dailyReportLabels.totalItemsSold}</div>,
+        cell: (cellInfo) => <NumberCell cellInfo={cellInfo} />,
+        footer: (props) => <NumberFooterCell {...props} />,
+        meta: {
+            label: dailyReportLabels.totalItemsSold,
+            resourceFieldType: resourceFieldTypes.number,
+            filterable: false,
+        },
+    }),
+    createTableColumn({
+        accessorKey: dailyReportProps.itemsPerCheck,
+        header: () => <div className="w-full text-right">{dailyReportLabels.itemsPerCheck}</div>,
+        cell: (cellInfo) => <NumberCell cellInfo={cellInfo} />,
+        meta: {
+            label: dailyReportLabels.itemsPerCheck,
             resourceFieldType: resourceFieldTypes.number,
             filterable: false,
         },
