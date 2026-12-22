@@ -26,6 +26,7 @@ export function ResourceCheckboxField<T extends FieldValues>({
                 render={({ field: controllerFieldState }) => (
                     <Checkbox
                         label={field.label}
+                        name={field.name}
                         checked={!!controllerFieldState.value}
                         onCheckedChange={controllerFieldState.onChange}
                         className={errorMessage ? "border-destructive" : undefined}

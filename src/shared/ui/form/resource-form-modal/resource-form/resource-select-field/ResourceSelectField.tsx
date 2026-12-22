@@ -26,6 +26,7 @@ export function ResourceSelectField<T extends FieldValues>({
                 <div>
                     <Select
                         label={field.label}
+                        name={field.name}
                         options={field.options || []}
                         value={controllerFieldState.field.value}
                         onValueChange={controllerFieldState.field.onChange}

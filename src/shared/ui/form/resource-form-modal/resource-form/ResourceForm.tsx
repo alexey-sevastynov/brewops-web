@@ -23,6 +23,7 @@ import {
     getVisibleFields,
     sanitizeFormValues,
 } from "@/shared/ui/form/resource-form-modal/resource-form/resourceForm.funcs";
+import { useValidatedForm } from "@/shared/ui/form/use-focus-first-invalid-field";
 
 interface ResourceFormProps<T extends FieldValues> {
     fields: ResourceField<T>[];
@@ -30,6 +31,7 @@ interface ResourceFormProps<T extends FieldValues> {
     onSubmit: VoidFunc<T>;
     submitLabel?: string;
     loading?: boolean;
+    onValidationError?: VoidFunc<boolean>;
 }
 
 function renderResourceField<T extends FieldValues>(
@@ -70,23 +72,35 @@ export function ResourceForm<T extends FieldValues>({
     onSubmit,
     submitLabel = "Зберегти",
     loading,
+    onValidationError,
 }: ResourceFormProps<T>) {
     const {
         handleSubmit,
         control,
-        formState: { errors },
+        setFocus,
+        formState: { errors, submitCount },
     } = useForm<T>({ defaultValues });
 
     const formValues = useWatch({ control }) as Partial<T>;
-
     const visibleFields = useMemo(() => getVisibleFields(fields, formValues), [fields, formValues]);
+    const { formRef, handleValidatedSubmit } = useValidatedForm({
+        handleSubmit,
+        setFocus,
+        errors,
+        submitCount,
+        onValidationError,
+    });
 
     const handleFormSubmit = (data: T) => {
         onSubmit(sanitizeFormValues(data, fields));
     };
 
     return (
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+        <form
+            ref={formRef}
+            onSubmit={handleValidatedSubmit(handleFormSubmit)}
+            className="space-y-4"
+        >
             {visibleFields.map((field) => renderResourceField(field, control, errors))}
 
             <Button text={submitLabel} type="submit" loading={loading} />

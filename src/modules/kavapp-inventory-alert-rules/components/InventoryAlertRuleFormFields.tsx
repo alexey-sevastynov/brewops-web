@@ -46,6 +46,7 @@ export function PositionSelectField({
                 <div>
                     <Select
                         label={inventoryAlertRuleLabels.name}
+                        name="name"
                         options={options}
                         value={field.value}
                         onValueChange={(value) => {
@@ -141,6 +142,7 @@ export function ThresholdSection({
                     <div className={cn("relative", isIgnored && "opacity-45")}>
                         <MRInput
                             label={inventoryAlertRuleLabels.threshold}
+                            name="threshold"
                             type={resourceFieldTypes.number}
                             disabled={isIgnored}
                             value={field.value ?? ""}

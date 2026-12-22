@@ -17,6 +17,7 @@ interface DatePickerProps {
     value?: Date;
     onChange?: VoidFunc<Date | undefined>;
     className?: string;
+    name?: string;
     fromYear?: number;
     toYear?: number;
     highlightDates?: Date[];
@@ -27,6 +28,7 @@ export function DatePicker({
     value,
     onChange,
     className,
+    name,
     fromYear = 2025,
     toYear = new Date().getFullYear(),
     highlightDates = [],
@@ -40,6 +42,7 @@ export function DatePicker({
                 <Popover.Trigger asChild>
                     <button
                         type="button"
+                        name={name}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setIsFocused(false)}
                         className={cn(

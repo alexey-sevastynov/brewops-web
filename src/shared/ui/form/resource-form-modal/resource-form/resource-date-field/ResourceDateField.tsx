@@ -27,6 +27,7 @@ export function ResourceDateField<T extends FieldValues>({
                 <div>
                     <DatePicker
                         label={field.label}
+                        name={field.name}
                         value={controllerFieldState.field.value}
                         onChange={(date) => {
                             controllerFieldState.field.onChange(formatDateToIsoDate(date));

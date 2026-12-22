@@ -20,6 +20,7 @@ interface MRSelectProps
     onValueChange?: (value: string) => void;
     placeholder?: string;
     className?: string;
+    name?: string;
 }
 
 export function Select({
@@ -28,6 +29,7 @@ export function Select({
     value: externalValue,
     onValueChange,
     className,
+    name,
     ...props
 }: MRSelectProps) {
     const [isFocused, setIsFocused] = useState(false);
@@ -37,6 +39,7 @@ export function Select({
         <div className="relative h-12 w-full">
             <SelectPrimitive.Root value={externalValue} onValueChange={onValueChange} {...props}>
                 <SelectPrimitive.Trigger
+                    name={name}
                     className={cn(
                         "peer flex h-full w-full items-center justify-between",
                         "rounded-xl border",

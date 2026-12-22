@@ -2,6 +2,7 @@ import { Control, Controller, FieldErrors, FieldValues } from "react-hook-form";
 import { parseInputFieldValue } from "@/shared/ui/form/resource-form-modal/resource-form/resource-input-field/resourceInputField.funcs";
 import { ResourceField } from "@/shared/types/resource-field";
 import { MRInput } from "@/shared/ui/input/Input";
+import { inputVariantKeys } from "@/shared/ui/input/input-variant-key";
 
 interface ResourceInputFieldProps<T extends FieldValues> {
     field: ResourceField<T>;
@@ -27,6 +28,7 @@ export function ResourceInputField<T extends FieldValues>({
                 <div>
                     <MRInput
                         label={field.label}
+                        name={field.name}
                         type={field.type}
                         placeholder={field.placeholder}
                         disabled={field.disabled}
@@ -36,6 +38,7 @@ export function ResourceInputField<T extends FieldValues>({
                                 parseInputFieldValue(field.type, e.target.value),
                             )
                         }
+                        variant={errorMessage ? inputVariantKeys.error : inputVariantKeys.primary}
                     />
                     {errorMessage && <p className="text-destructive mt-1 text-sm">{errorMessage}</p>}
                 </div>

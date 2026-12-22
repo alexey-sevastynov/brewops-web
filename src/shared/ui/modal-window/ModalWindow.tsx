@@ -19,6 +19,7 @@ interface ModalWindowProps {
     size?: ModalWindowSize;
     closeOnOutsideClick?: boolean;
     preventSwipeBack?: boolean;
+    hasError?: boolean;
 }
 
 const sizeClasses: Record<ModalWindowSize, string> = {
@@ -26,6 +27,19 @@ const sizeClasses: Record<ModalWindowSize, string> = {
     md: "max-w-lg",
     lg: "max-w-2xl",
 };
+
+const contentBaseClasses = [
+    "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2",
+    "flex max-h-[min(90dvh,calc(100dvh-2rem))] flex-col overflow-hidden",
+    "bg-background rounded-lg border shadow-lg",
+    "data-[state=open]:animate-in data-[state=closed]:animate-out",
+];
+
+const contentErrorClasses = "border-destructive ring-destructive/40 ring-2";
+
+function getContentClassName(size: ModalWindowSize, hasError: boolean): string {
+    return cn(contentBaseClasses, hasError && contentErrorClasses, sizeClasses[size]);
+}
 
 interface ModalWindowHeaderProps {
     title?: string;
@@ -61,6 +75,7 @@ export function ModalWindow({
     size = modalWindowSizes.md,
     closeOnOutsideClick = true,
     preventSwipeBack = true,
+    hasError = false,
 }: ModalWindowProps) {
     const hasHeader = Boolean(title || description);
 
@@ -77,13 +92,7 @@ export function ModalWindow({
                             event.preventDefault();
                         }
                     }}
-                    className={cn(
-                        "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2",
-                        "flex max-h-[min(90dvh,calc(100dvh-2rem))] flex-col overflow-hidden",
-                        "bg-background rounded-lg border shadow-lg",
-                        "data-[state=open]:animate-in data-[state=closed]:animate-out",
-                        sizeClasses[size],
-                    )}
+                    className={getContentClassName(size, hasError)}
                 >
                     <ModalWindowHeader title={title} description={description} />
                     <div

@@ -35,6 +35,8 @@ export function DailyReportModal({
         errors,
         isSyncing,
         isSubmitting,
+        formRef,
+        hasValidationError,
         handleKavappSync,
         handleSubmit,
     } = useDailyReportModal({
@@ -51,8 +53,9 @@ export function DailyReportModal({
             title={getModalTitle(isEdit)}
             size="md"
             closeOnOutsideClick={false}
+            hasError={hasValidationError}
         >
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
                 {canSyncKavapp && <DailyReportKavappBanner onSync={handleKavappSync} isSyncing={isSyncing} />}
                 <DailyReportFormFields
                     control={control}

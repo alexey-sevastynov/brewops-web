@@ -33,6 +33,7 @@ export function ResourceTextareaField<T extends FieldValues>({
                 <div>
                     <MRTextarea
                         label={field.label}
+                        name={field.name}
                         placeholder={field.placeholder}
                         disabled={field.disabled}
                         readOnly={field.readonly}

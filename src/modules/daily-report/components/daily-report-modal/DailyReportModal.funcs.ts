@@ -21,6 +21,7 @@ import {
 } from "@/modules/daily-report/model/daily-report-thunks";
 import { VoidFunc, VoidFuncNoParam } from "@/shared/types/getter-setter-functions";
 import { dailyReportProps } from "@/modules/daily-report/constants/daily-report-props";
+import { useValidatedForm } from "@/shared/ui/form/use-focus-first-invalid-field";
 
 export function hasKavappIntegration(coffeeShop?: CoffeeShop): boolean {
     return Boolean(coffeeShop?.kavappEmail?.trim() && coffeeShop?.kavappPointId?.trim());
@@ -210,6 +211,14 @@ interface UseDailyReportModalParams {
     reportToEdit?: DailyReport;
 }
 
+function getSelectedEmployeeId(reportToEdit?: DailyReport): string | undefined {
+    if (typeof reportToEdit?.employee === "string") {
+        return reportToEdit.employee;
+    }
+
+    return (reportToEdit?.employee as Employee | undefined)?._id;
+}
+
 export function useDailyReportModal({
     open,
     coffeeShopId,
@@ -226,10 +235,7 @@ export function useDailyReportModal({
 
     const isEdit = Boolean(reportToEdit);
     const canSyncKavapp = canSyncKavappSales(coffeeShop, workspace);
-    const selectedEmployeeId =
-        typeof reportToEdit?.employee === "string"
-            ? reportToEdit.employee
-            : (reportToEdit?.employee as Employee | undefined)?._id;
+    const selectedEmployeeId = getSelectedEmployeeId(reportToEdit);
     const employeeOptions = useMemo(
         () => getEmployeeSelectOptions(employees, selectedEmployeeId),
         [employees, selectedEmployeeId],
@@ -245,13 +251,21 @@ export function useDailyReportModal({
         control,
         handleSubmit,
         reset,
+        setFocus,
         getValues,
         setValue,
-        formState: { errors },
+        formState: { errors, submitCount },
     } = useForm<DailyReport>({
         defaultValues: {
             date: getTodayDate(),
         } as DailyReport,
+    });
+
+    const { formRef, hasValidationError, handleValidatedSubmit } = useValidatedForm({
+        handleSubmit,
+        setFocus,
+        errors,
+        submitCount,
     });
 
     useEffect(() => {
@@ -270,7 +284,7 @@ export function useDailyReportModal({
         });
     };
 
-    const handleFormSubmit = handleSubmit((values) => {
+    const handleFormSubmit = handleValidatedSubmit((values) => {
         executeReportSubmit({
             dispatch,
             coffeeShopId,
@@ -289,6 +303,8 @@ export function useDailyReportModal({
         errors,
         isSyncing,
         isSubmitting,
+        formRef,
+        hasValidationError,
         handleKavappSync,
         handleSubmit: handleFormSubmit,
     };

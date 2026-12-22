@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Control, Controller, FieldErrors, FieldValues } from "react-hook-form";
 import { ResourceField } from "@/shared/types/resource-field";
 import { MRInput } from "@/shared/ui/input/Input";
+import { inputVariantKeys } from "@/shared/ui/input/input-variant-key";
 import { Icon } from "@/shared/ui/icon/Icon";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 
@@ -32,12 +33,14 @@ export function ResourcePasswordField<T extends FieldValues>({
                 <div className="relative">
                     <MRInput
                         label={field.label}
+                        name={field.name}
                         type={isVisible ? "text" : "password"}
                         placeholder={field.placeholder ?? "••••••••"}
                         disabled={field.disabled}
                         value={controllerFieldState.field.value ?? ""}
                         onChange={(e) => controllerFieldState.field.onChange(e.target.value)}
                         className="pr-10"
+                        variant={errorMessage ? inputVariantKeys.error : inputVariantKeys.primary}
                     />
                     <button
                         type="button"

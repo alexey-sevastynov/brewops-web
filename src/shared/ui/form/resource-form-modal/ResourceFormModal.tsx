@@ -39,8 +39,12 @@ export function ResourceFormModal<T extends FieldValues>({
     preventSwipeBack = true,
 }: ResourceFormModalProps<T>) {
     const [internalOpen, setInternalOpen] = useState(false);
+    const [hasValidationError, setHasValidationError] = useState(false);
     const isOpen = isEditMode(formMode) || internalOpen;
-    const closeModal = () => executeModalClose(formMode, setInternalOpen, onClose);
+    const closeModal = () => {
+        setHasValidationError(false);
+        executeModalClose(formMode, setInternalOpen, onClose);
+    };
 
     return (
         <>
@@ -65,6 +69,7 @@ export function ResourceFormModal<T extends FieldValues>({
                 size="md"
                 closeOnOutsideClick={false}
                 preventSwipeBack={preventSwipeBack}
+                hasError={hasValidationError}
             >
                 <ResourceForm<T>
                     fields={fields}
@@ -73,6 +78,7 @@ export function ResourceFormModal<T extends FieldValues>({
                         executeFormSubmit(data, formMode, onSubmit, closeModal, defaultValues, fields)
                     }
                     loading={loading}
+                    onValidationError={setHasValidationError}
                 />
             </ModalWindow>
         </>

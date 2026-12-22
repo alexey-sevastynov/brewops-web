@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { DefaultValues, useForm, useWatch } from "react-hook-form";
-import { VoidFuncNoParam } from "@/shared/types/getter-setter-functions";
+import { VoidFunc, VoidFuncNoParam } from "@/shared/types/getter-setter-functions";
 import { Button } from "@/shared/ui/button/Button";
 import { FormMode, formModes } from "@/shared/ui/form/form-mode";
+import { useValidatedForm } from "@/shared/ui/form/use-focus-first-invalid-field";
 import {
     executeModalClose,
     isEditMode,
@@ -172,8 +173,12 @@ export function InventoryAlertRuleFormModal({
     preventSwipeBack = true,
 }: InventoryAlertRuleFormModalProps) {
     const [internalOpen, setInternalOpen] = useState(false);
+    const [hasValidationError, setHasValidationError] = useState(false);
     const isOpen = isEditMode(formMode) || internalOpen;
-    const closeModal = () => executeModalClose(formMode, setInternalOpen, onClose);
+    const closeModal = () => {
+        setHasValidationError(false);
+        executeModalClose(formMode, setInternalOpen, onClose);
+    };
 
     return (
         <>
@@ -198,6 +203,7 @@ export function InventoryAlertRuleFormModal({
                 size="md"
                 closeOnOutsideClick={false}
                 preventSwipeBack={preventSwipeBack}
+                hasError={hasValidationError}
             >
                 {isOpen && (
                     <InventoryAlertRuleFormBody
@@ -211,6 +217,7 @@ export function InventoryAlertRuleFormModal({
                         onSubmit={onSubmit}
                         onClose={closeModal}
                         loading={loading}
+                        onValidationError={setHasValidationError}
                     />
                 )}
             </ModalWindow>
@@ -229,6 +236,7 @@ interface InventoryAlertRuleFormBodyProps {
     onSubmit: (data: InventoryAlertRule) => Promise<void>;
     onClose: VoidFuncNoParam;
     loading?: boolean;
+    onValidationError?: VoidFunc<boolean>;
 }
 
 function InventoryAlertRuleFormBody({
@@ -242,6 +250,7 @@ function InventoryAlertRuleFormBody({
     onSubmit,
     onClose,
     loading,
+    onValidationError,
 }: InventoryAlertRuleFormBodyProps) {
     const initialValues = useMemo(
         () => buildInitialFormValues(formMode, defaultValues),
@@ -251,8 +260,16 @@ function InventoryAlertRuleFormBody({
         handleSubmit,
         control,
         setValue,
-        formState: { errors },
+        setFocus,
+        formState: { errors, submitCount },
     } = useForm<InventoryAlertRule>({ defaultValues: initialValues });
+    const { formRef, handleValidatedSubmit } = useValidatedForm({
+        handleSubmit,
+        setFocus,
+        errors,
+        submitCount,
+        onValidationError,
+    });
 
     const selectedName = useWatch({ control, name: "name" });
     const isIgnored = useWatch({ control, name: "isIgnored" });
@@ -280,7 +297,7 @@ function InventoryAlertRuleFormBody({
     };
 
     return (
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+        <form ref={formRef} onSubmit={handleValidatedSubmit(handleFormSubmit)} className="space-y-4">
             <PositionSelectField
                 control={control}
                 errors={errors}
