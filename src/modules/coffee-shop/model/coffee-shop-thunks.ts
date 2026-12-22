@@ -36,7 +36,16 @@ const coffeeShopEditableFields = [
 ] as const satisfies readonly (keyof CoffeeShopInput)[];
 
 function toCoffeeShopPayload(coffeeShop: CoffeeShop | CoffeeShopInput) {
-    return pickDefined(coffeeShop, coffeeShopEditableFields);
+    const payload = pickDefined(coffeeShop, coffeeShopEditableFields);
+
+    // The Kavapp password is write-only: only a newly typed value is sent.
+    // An empty string means "keep the stored password" and is dropped so it
+    // cannot overwrite the secret on the server.
+    if (payload.kavappPassword !== undefined && !payload.kavappPassword.trim()) {
+        delete payload.kavappPassword;
+    }
+
+    return payload;
 }
 
 export const getCoffeeShops = createAsyncThunk<CoffeeShop[], string, WithRejectValue>(

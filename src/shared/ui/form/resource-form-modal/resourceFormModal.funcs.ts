@@ -40,11 +40,39 @@ export function getSubmitData<T extends FieldValues>(
     defaultValues?: DefaultValues<T>,
     fields?: ResourceField<T>[],
 ): T {
-    const base = isEditMode(mode) && defaultValues ? ({ ...defaultValues, ...data } as T) : data;
+    const defaults = getEditableDefaultValues(defaultValues, fields);
+    const base = isEditMode(mode) && defaults ? ({ ...defaults, ...data } as T) : data;
 
     if (!fields) {
         return base;
     }
 
     return sanitizeFormValues(base, fields);
+}
+
+/**
+ * Write-only fields are never prefilled from stored data: the form always
+ * shows them empty, so a stored secret cannot be echoed back to the server.
+ */
+export function getEditableDefaultValues<T extends FieldValues>(
+    defaultValues?: DefaultValues<T>,
+    fields?: ResourceField<T>[],
+): DefaultValues<T> | undefined {
+    if (!defaultValues || !fields) {
+        return defaultValues;
+    }
+
+    const writeOnlyNames = fields.filter((field) => field.writeOnly).map((field) => field.name);
+
+    if (!writeOnlyNames.length) {
+        return defaultValues;
+    }
+
+    const result = { ...(defaultValues as Record<string, unknown>) };
+
+    for (const name of writeOnlyNames) {
+        delete result[name as string];
+    }
+
+    return result as DefaultValues<T>;
 }

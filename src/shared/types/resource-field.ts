@@ -17,4 +17,10 @@ export interface ResourceField<T extends FieldValues> {
     rows?: number;
     maxLength?: number;
     visibleIf?: (values: Partial<T>) => boolean;
+    /**
+     * The value is write-only: the server never returns it, so the field is
+     * always rendered empty and an empty value is not submitted (an omitted
+     * field means "keep the stored secret").
+     */
+    writeOnly?: boolean;
 }

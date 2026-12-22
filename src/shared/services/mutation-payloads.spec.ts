@@ -88,6 +88,40 @@ describe("coffee shop mutation payloads", () => {
         expect(patchMock).toHaveBeenCalledWith("/coffee-shops/shop-1", expectedPayload);
         expect(postMock).toHaveBeenCalledWith("/coffee-shops", expectedPayload);
     });
+
+    it("does not send an empty or whitespace Kavapp password", async () => {
+        const store = createStore();
+        const coffeeShop = {
+            _id: "shop-1",
+            workspaceId: "workspace-1",
+            name: "Кава",
+            isActive: true,
+            kavappPassword: "   ",
+        } as CoffeeShop;
+
+        await store.dispatch(updateCoffeeShop({ workspaceId: "workspace-1", coffeeShop })).unwrap();
+
+        expect(patchMock).toHaveBeenCalledWith("/coffee-shops/shop-1", { name: "Кава", isActive: true });
+    });
+
+    it("sends a new Kavapp password unchanged", async () => {
+        const store = createStore();
+        const coffeeShop = {
+            _id: "shop-1",
+            workspaceId: "workspace-1",
+            name: "Кава",
+            isActive: true,
+            kavappPassword: "new-secret",
+        } as CoffeeShop;
+
+        await store.dispatch(updateCoffeeShop({ workspaceId: "workspace-1", coffeeShop })).unwrap();
+
+        expect(patchMock).toHaveBeenCalledWith("/coffee-shops/shop-1", {
+            name: "Кава",
+            isActive: true,
+            kavappPassword: "new-secret",
+        });
+    });
 });
 
 describe("employee and expense report mutation payloads", () => {

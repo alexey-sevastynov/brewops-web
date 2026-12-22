@@ -69,7 +69,8 @@ export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<Coffe
             label: `${coffeeShopLabels.kavappPassword}${proNotice}`,
             type: resourceFieldTypes.password,
             disabled: isFreePlan,
-            placeholder: proPlaceholder ?? "••••••••",
+            placeholder: proPlaceholder ?? "Новий пароль (залиште порожнім, щоб не змінювати)",
+            writeOnly: true,
         },
         {
             name: coffeeShopProps.kavappPointId as keyof CoffeeShop,

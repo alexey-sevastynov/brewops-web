@@ -23,6 +23,7 @@ import {
     getVisibleFields,
     sanitizeFormValues,
 } from "@/shared/ui/form/resource-form-modal/resource-form/resourceForm.funcs";
+import { getEditableDefaultValues } from "@/shared/ui/form/resource-form-modal/resourceFormModal.funcs";
 import { useValidatedForm } from "@/shared/ui/form/use-focus-first-invalid-field";
 
 interface ResourceFormProps<T extends FieldValues> {
@@ -79,7 +80,7 @@ export function ResourceForm<T extends FieldValues>({
         control,
         setFocus,
         formState: { errors, submitCount },
-    } = useForm<T>({ defaultValues });
+    } = useForm<T>({ defaultValues: getEditableDefaultValues(defaultValues, fields) });
 
     const formValues = useWatch({ control }) as Partial<T>;
     const visibleFields = useMemo(() => getVisibleFields(fields, formValues), [fields, formValues]);
@@ -96,11 +97,7 @@ export function ResourceForm<T extends FieldValues>({
     };
 
     return (
-        <form
-            ref={formRef}
-            onSubmit={handleValidatedSubmit(handleFormSubmit)}
-            className="space-y-4"
-        >
+        <form ref={formRef} onSubmit={handleValidatedSubmit(handleFormSubmit)} className="space-y-4">
             {visibleFields.map((field) => renderResourceField(field, control, errors))}
 
             <Button text={submitLabel} type="submit" loading={loading} />
