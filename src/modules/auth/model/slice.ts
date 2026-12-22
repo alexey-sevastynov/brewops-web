@@ -11,6 +11,7 @@ export interface AuthState {
     isLoading: boolean;
     error: ApiError | null;
     isSignedIn: boolean;
+    isRegistered: boolean;
 }
 
 const initialState: AuthState = {
@@ -21,6 +22,7 @@ const initialState: AuthState = {
     isLoading: false,
     error: null,
     isSignedIn: false,
+    isRegistered: false,
 };
 
 const authSlice = createSlice({
@@ -35,6 +37,7 @@ const authSlice = createSlice({
             state.token = null;
             state.workspaceId = null;
             state.isSignedIn = false;
+            state.isRegistered = false;
             state.isLoading = false;
             state.error = null;
         },

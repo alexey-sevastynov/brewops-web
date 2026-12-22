@@ -19,7 +19,7 @@ interface AuthFormSignUpProps {
 export function AuthFormSignUp({ defaultEmail, invitationToken }: AuthFormSignUpProps = {}) {
     const dispatch = useAppDispatch();
     const errorMessage = useAppSelector((state) => state.auth.error);
-    const token = useAppSelector((state) => state.auth.token);
+    const isRegistered = useAppSelector((state) => state.auth.isRegistered);
     const isLoading = useAppSelector((state) => state.auth.isLoading);
 
     const {
@@ -77,7 +77,7 @@ export function AuthFormSignUp({ defaultEmail, invitationToken }: AuthFormSignUp
             {errorMessage?.message && (
                 <NotificationMessage message={errorMessage.message} type={notificationMessageKeys.error} />
             )}
-            {token && !errorMessage && (
+            {isRegistered && !errorMessage && (
                 <NotificationMessage
                     message="Реєстрація успішна! Перевірте свою електронну пошту для підтвердження облікового запису."
                     type={notificationMessageKeys.info}

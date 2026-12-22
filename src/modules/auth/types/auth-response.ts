@@ -5,3 +5,10 @@ export interface AuthResponse {
     isVerified: boolean;
     workspaceId?: string;
 }
+
+export interface SignUpResponse {
+    userId: string;
+    userName: string;
+    isVerified: boolean;
+    workspaceId?: string;
+}

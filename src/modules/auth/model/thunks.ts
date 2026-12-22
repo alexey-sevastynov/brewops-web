@@ -4,7 +4,7 @@ import { createOne } from "@/shared/services/crud-service";
 import { setAuthCookies } from "@/shared/utils/cookie/auth-cookies";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { User } from "@/modules/user/types/user";
-import { AuthResponse } from "@/modules/auth/types/auth-response";
+import { AuthResponse, SignUpResponse } from "@/modules/auth/types/auth-response";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 
 type SignInDto = Pick<User, "email" | "password">;
@@ -30,11 +30,11 @@ export const signIn = createAsyncThunk<AuthResponse, SignInDto, WithRejectValue>
     },
 );
 
-export const signUp = createAsyncThunk<AuthResponse, SignUpDto, WithRejectValue>(
+export const signUp = createAsyncThunk<SignUpResponse, SignUpDto, WithRejectValue>(
     "signUp",
     async (signUpDto: SignUpDto, { rejectWithValue }) => {
         try {
-            const response = await createOne<SignUpDto, AuthResponse>(apiEndpointNames.signUp, {
+            const response = await createOne<SignUpDto, SignUpResponse>(apiEndpointNames.signUp, {
                 email: signUpDto.email,
                 password: signUpDto.password,
                 userName: signUpDto.userName,
