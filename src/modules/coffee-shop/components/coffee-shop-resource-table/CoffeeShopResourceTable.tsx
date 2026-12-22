@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { useCallback, useMemo, useState } from "react";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { appToast } from "@/shared/lib/toast";
@@ -39,6 +39,11 @@ export function CoffeeShopResourceTable({ title = "Кавʼярні" }: CoffeeSh
         [currentWorkspace?.planKey],
     );
 
+    const createActionsColumn = useCallback<CreateActionsColumn<CoffeeShop>>(
+        (_, onEdit) => createCoffeeShopActionsColumn((id) => setDeletingShopId(id), onEdit),
+        [],
+    );
+
     if (!currentWorkspace?._id) return null;
 
     const handleDeleteConfirm = async () => {
@@ -67,9 +72,7 @@ export function CoffeeShopResourceTable({ title = "Кавʼярні" }: CoffeeSh
                 isLoading={isLoading}
                 columns={coffeeShopColumns}
                 formFields={formFields}
-                createActionsColumn={(_, onEdit) =>
-                    createCoffeeShopActionsColumn((id) => setDeletingShopId(id), onEdit)
-                }
+                createActionsColumn={createActionsColumn}
                 defaultValues={{ isActive: true, workStartDate: getTodayDate() }}
                 addButtonLabel={canCreateCoffeeShop(currentWorkspace) ? "Додати кавʼярню" : undefined}
                 createTitle="Створити кавʼярню"

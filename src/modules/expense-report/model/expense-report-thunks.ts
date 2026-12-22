@@ -3,8 +3,10 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
+import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { ExpenseReport } from "@/modules/expense-report/types/expense-report";
+import type { RootState } from "@/store";
 
 type CreateExpenseReportDto = Omit<ExpenseReport, "_id">;
 
@@ -21,12 +23,24 @@ interface DeleteExpenseReportPayload {
     id: string;
 }
 
-export const getAllExpenseReports = createAsyncThunk<ExpenseReport[], string, { rejectValue: AxiosError }>(
+export const getAllExpenseReports = createAsyncThunk<
+    ExpenseReport[],
+    string,
+    { rejectValue: AxiosError; state: Pick<RootState, "expenseReport"> }
+>(
     "allExpenseReport",
     async (coffeeShopId) => {
-        const allExpenseReports = await getAll<ExpenseReport>(apiEndpointNames.expenseReports(coffeeShopId));
+        const endpoint = apiEndpointNames.expenseReports(coffeeShopId);
 
-        return allExpenseReports;
+        return trackListRequest(endpoint, () => getAll<ExpenseReport>(endpoint));
+    },
+    {
+        condition: (coffeeShopId, { getState }) =>
+            shouldFetchList({
+                state: getState().expenseReport,
+                key: apiEndpointNames.expenseReports(coffeeShopId),
+                coffeeShopId,
+            }),
     },
 );
 

@@ -1,20 +1,23 @@
+import { memo } from "react";
 import { cn } from "@/shared/lib/cn";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
-import { flexRender, Row } from "@tanstack/react-table";
+import { Cell, ColumnSizingState, flexRender, Row } from "@tanstack/react-table";
 
 interface TableRowProps<T> {
     tableRow: Row<T>;
+    cells: Cell<T, unknown>[];
+    columnSizing: ColumnSizingState;
     onRowClick?: VoidFunc<T>;
     className?: string;
 }
 
-export function TableRow<T>({ tableRow, onRowClick, className }: TableRowProps<T>) {
+function TableRowComponent<T>({ tableRow, cells, onRowClick, className }: TableRowProps<T>) {
     return (
         <tr
             onClick={() => onRowClick?.(tableRow.original)}
             className={cn("hover:bg-muted/10 transition-colors", onRowClick && "cursor-pointer", className)}
         >
-            {tableRow.getVisibleCells().map((tableCell) => (
+            {cells.map((tableCell) => (
                 <td
                     key={tableCell.id}
                     className="text-foreground px-3 py-2 text-sm whitespace-nowrap last:w-full"
@@ -26,3 +29,5 @@ export function TableRow<T>({ tableRow, onRowClick, className }: TableRowProps<T
         </tr>
     );
 }
+
+export const TableRow = memo(TableRowComponent) as typeof TableRowComponent;

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { resourceNames } from "@/shared/constants/resource-names";
@@ -61,6 +61,15 @@ export function InventoryAlertRuleResourceTable({ coffeeShopId }: WithCoffeeShop
 
     const permissions = useCoffeeShopResourcePermissions(coffeeShopId, resourceNames.kavapp);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<InventoryAlertRule>>(
+        (onDelete, onEdit) =>
+            createInventoryAlertRuleActionsColumn(onDelete, onEdit, {
+                canWrite: permissions.canWrite,
+                canDelete: permissions.canDelete,
+            }),
+        [permissions],
+    );
+
     if (isRestricted) return <KavappPlanRestrictedNotice />;
 
     const handleCreate = async (values: InventoryAlertRule) => {
@@ -101,13 +110,7 @@ export function InventoryAlertRuleResourceTable({ coffeeShopId }: WithCoffeeShop
                 />
             )}
             createActionsColumn={
-                canManageCoffeeShopResource(permissions)
-                    ? (onDelete, onEdit) =>
-                          createInventoryAlertRuleActionsColumn(onDelete, onEdit, {
-                              canWrite: permissions.canWrite,
-                              canDelete: permissions.canDelete,
-                          })
-                    : undefined
+                canManageCoffeeShopResource(permissions) ? createActionsColumn : undefined
             }
             deleteConfirmDescription="Ви дійсно хочете видалити це правило?"
             coffeeShopId={coffeeShopId}

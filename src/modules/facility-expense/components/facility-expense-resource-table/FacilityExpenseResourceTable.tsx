@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { resourceNames } from "@/shared/constants/resource-names";
 import { getTodayDate } from "@/shared/utils/date";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
@@ -41,6 +41,15 @@ export function FacilityExpenseResourceTable({ coffeeShopId }: WithCoffeeShopId)
         dispatch(getAllFacilityExpenses(coffeeShopId));
     }, [dispatch, coffeeShopId]);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<FacilityExpense>>(
+        (onDelete, onEdit) =>
+            createFacilityExpenseActionsColumn(onDelete, onEdit, {
+                canWrite: coffeeShopResourcePermissions.canWrite,
+                canDelete: coffeeShopResourcePermissions.canDelete,
+            }),
+        [coffeeShopResourcePermissions],
+    );
+
     return (
         <ResourceTable<FacilityExpense>
             title={routeLabels.facilityExpenses}
@@ -50,11 +59,7 @@ export function FacilityExpenseResourceTable({ coffeeShopId }: WithCoffeeShopId)
             formFields={facilityExpenseFormFields}
             createActionsColumn={
                 canManageCoffeeShopResource(coffeeShopResourcePermissions)
-                    ? (onDelete, onEdit) =>
-                          createFacilityExpenseActionsColumn(onDelete, onEdit, {
-                              canWrite: coffeeShopResourcePermissions.canWrite,
-                              canDelete: coffeeShopResourcePermissions.canDelete,
-                          })
+                    ? createActionsColumn
                     : undefined
             }
             addButtonLabel={coffeeShopResourcePermissions.canWrite ? "Додати витрату" : undefined}

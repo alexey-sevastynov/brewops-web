@@ -11,19 +11,22 @@ import { EmployeeState } from "@/modules/employee/model/employee-slice";
 
 export const employeeExtraReducers = (builder: ActionReducerMapBuilder<EmployeeState>) => {
     builder
-        .addCase(getAllEmployees.pending, (state) => {
+        .addCase(getAllEmployees.pending, (state, action) => {
             state.loading = true;
             state.error = null;
             state.data = [];
+            state.coffeeShopId = action.meta.arg;
         })
         .addCase(getAllEmployees.fulfilled, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.data = action.payload;
-            state.coffeeShopId = action.meta.arg;
             state.loading = false;
         })
         .addCase(getAllEmployees.rejected, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.loading = false;
-            state.coffeeShopId = action.meta.arg;
             const error = action.payload as ApiError | undefined;
             state.error = error ? createApiError(error.statusCode, error.message) : null;
         })

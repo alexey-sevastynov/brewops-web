@@ -4,9 +4,11 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
+import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { InventoryAudit } from "@/modules/inventory-audit/types/inventory-audit";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
+import type { RootState } from "@/store";
 
 type CreateInventoryAuditDto = Omit<InventoryAudit, "_id">;
 
@@ -22,12 +24,24 @@ interface DeleteInventoryAuditPayload extends WithCoffeeShopId {
     id: string;
 }
 
-export const getAllInventoryAudits = createAsyncThunk<InventoryAudit[], string, { rejectValue: AxiosError }>(
+export const getAllInventoryAudits = createAsyncThunk<
+    InventoryAudit[],
+    string,
+    { rejectValue: AxiosError; state: Pick<RootState, "inventoryAudit"> }
+>(
     "allInventoryAudits",
     async (coffeeShopId) => {
-        const inventoryAudits = await getAll<InventoryAudit>(apiEndpointNames.inventoryAudits(coffeeShopId));
+        const endpoint = apiEndpointNames.inventoryAudits(coffeeShopId);
 
-        return inventoryAudits;
+        return trackListRequest(endpoint, () => getAll<InventoryAudit>(endpoint));
+    },
+    {
+        condition: (coffeeShopId, { getState }) =>
+            shouldFetchList({
+                state: getState().inventoryAudit,
+                key: apiEndpointNames.inventoryAudits(coffeeShopId),
+                coffeeShopId,
+            }),
     },
 );
 

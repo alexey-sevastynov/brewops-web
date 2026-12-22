@@ -45,6 +45,11 @@ interface ResourceTableFormModalProps<T extends FieldValues> {
     loading: boolean;
 }
 
+export type CreateActionsColumn<T> = (
+    onDelete: (id: string) => void,
+    onEdit: (item: T) => void,
+) => ColumnDef<T>;
+
 interface ResourceTableProps<T extends FieldValues> {
     title: string;
     data: T[];
@@ -60,7 +65,7 @@ interface ResourceTableProps<T extends FieldValues> {
     onCreate?: (data: T) => Promise<void>;
     onUpdate?: (data: T) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
-    createActionsColumn?: (onDelete: (id: string) => void, onEdit: (item: T) => void) => ColumnDef<T>;
+    createActionsColumn?: CreateActionsColumn<T>;
     exportConfig?: {
         fileName: string;
         sheetName: string;
@@ -110,18 +115,19 @@ export function ResourceTable<T extends FieldValues>({
     preventSwipeBack = true,
 }: ResourceTableProps<T>) {
     const resourceTable = useResourceTable<T>();
+    const { setDeletingItemId, setIsDeleteModalOpen, setEditingItem } = resourceTable.crud;
 
     const columns = useMemo(() => {
         return getResourceTableColumns<T>({
             baseColumns,
             createActionsColumn,
             onDelete: (id: string) => {
-                resourceTable.crud.setDeletingItemId(id);
-                resourceTable.crud.setIsDeleteModalOpen(true);
+                setDeletingItemId(id);
+                setIsDeleteModalOpen(true);
             },
-            onEdit: (item: T) => resourceTable.crud.setEditingItem(item),
+            onEdit: (item: T) => setEditingItem(item),
         });
-    }, [baseColumns, createActionsColumn, resourceTable.crud]);
+    }, [baseColumns, createActionsColumn, setDeletingItemId, setIsDeleteModalOpen, setEditingItem]);
 
     const persistableColumns = useMemo(() => getTableStateColumnDescriptors(columns), [columns]);
     const storageKey = useTableStateStorageKey(coffeeShopId, tableKey ?? exportConfig?.fileName);
@@ -139,6 +145,20 @@ export function ResourceTable<T extends FieldValues>({
     const hasUpdateHandler = isNotNullish(onUpdate);
     const hasEditingItem = isNotNullish(resourceTable.crud.editingItem);
 
+    const exportFileName = exportConfig?.fileName;
+    const exportSheetName = exportConfig?.sheetName;
+
+    const tableMeta = useMemo(
+        () => ({
+            exportFileName: exportFileName ?? "table-export",
+            exportSheetName: exportSheetName ?? title,
+            tableTitle: title,
+            aiAnalysisProfile,
+            coffeeShopId,
+        }),
+        [exportFileName, exportSheetName, title, aiAnalysisProfile, coffeeShopId],
+    );
+
     const reactTable = useReactTable({
         data,
         columns,
@@ -154,13 +174,7 @@ export function ResourceTable<T extends FieldValues>({
         enableSorting: true,
         enableColumnResizing: true,
         columnResizeMode: "onChange",
-        meta: {
-            exportFileName: exportConfig?.fileName ?? "table-export",
-            exportSheetName: exportConfig?.sheetName ?? title,
-            tableTitle: title,
-            aiAnalysisProfile,
-            coffeeShopId,
-        },
+        meta: tableMeta,
     });
 
     return (

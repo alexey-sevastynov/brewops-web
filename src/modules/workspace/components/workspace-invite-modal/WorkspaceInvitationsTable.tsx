@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { WorkspaceInvitation } from "@/modules/workspace/types/workspace-invitation";
 import { createWorkspaceInvitationColumns } from "@/modules/workspace/configs/invitation-columns";
 import { createInvitationActionsColumn } from "@/modules/workspace/configs/invitation-actions-column";
@@ -47,6 +47,19 @@ export function WorkspaceInvitationsTable() {
 
     const columns = useMemo(() => createWorkspaceInvitationColumns(coffeeShopMap), [coffeeShopMap]);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<WorkspaceInvitation>>(
+        (onDelete) =>
+            createInvitationActionsColumn(
+                onDelete,
+                (invitation) => {
+                    setEditingInvitation(invitation);
+                    setIsEditOpen(true);
+                },
+                { isOwner },
+            ),
+        [isOwner],
+    );
+
     if (!workspaceId || !canManageMembers) return null;
 
     return (
@@ -62,16 +75,7 @@ export function WorkspaceInvitationsTable() {
                 deleteConfirmDescription={
                     "Ви впевнені, що хочете скасувати це запрошення? Посилання для входу стане недійсним."
                 }
-                createActionsColumn={(onDelete) =>
-                    createInvitationActionsColumn(
-                        onDelete,
-                        (invitation) => {
-                            setEditingInvitation(invitation);
-                            setIsEditOpen(true);
-                        },
-                        { isOwner },
-                    )
-                }
+                createActionsColumn={createActionsColumn}
                 showPagination={false}
                 showExport={false}
                 showFilters={false}

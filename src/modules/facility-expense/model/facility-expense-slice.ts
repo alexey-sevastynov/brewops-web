@@ -5,12 +5,14 @@ import { FacilityExpense } from "@/modules/facility-expense/types/facility-expen
 
 export interface FacilityExpenseState {
     data: FacilityExpense[];
+    coffeeShopId: string | null;
     loading: boolean;
     error: ApiError | null;
 }
 
 const initialState: FacilityExpenseState = {
     data: [],
+    coffeeShopId: null,
     loading: false,
     error: null,
 };

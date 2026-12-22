@@ -1,9 +1,11 @@
 import { cn } from "@/shared/lib/cn";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
-import { Table } from "@tanstack/react-table";
+import { ColumnSizingState, Table } from "@tanstack/react-table";
 import { TableRow } from "@/shared/ui/table/table-body/table-row/TableRow";
 import { TableEmptyRow } from "@/shared/ui/table/table-body/table-empty-row/TableEmptyRow";
 import { TableLoadingRow } from "@/shared/ui/table/table-body/table-loading-row/TableLoadingRow";
+
+const emptyColumnSizing: ColumnSizingState = {};
 
 interface TableBodyProps<TableData> {
     reactTable: Table<TableData>;
@@ -22,6 +24,7 @@ export function TableBody<TableData>({
 }: TableBodyProps<TableData>) {
     const rows = reactTable.getRowModel().rows;
     const colSpan = reactTable.getAllColumns().length;
+    const columnSizing = reactTable.getState().columnSizing ?? emptyColumnSizing;
 
     if (isLoading) {
         return (
@@ -42,7 +45,14 @@ export function TableBody<TableData>({
     return (
         <tbody className={cn("divide-border bg-card divide-y [--tw-divide-opacity:1]", className)}>
             {rows.map((row) => (
-                <TableRow key={row.id} tableRow={row} onRowClick={onRowClick} className="h-16" />
+                <TableRow
+                    key={row.id}
+                    tableRow={row}
+                    cells={row.getVisibleCells()}
+                    columnSizing={columnSizing}
+                    onRowClick={onRowClick}
+                    className="h-16"
+                />
             ))}
         </tbody>
     );

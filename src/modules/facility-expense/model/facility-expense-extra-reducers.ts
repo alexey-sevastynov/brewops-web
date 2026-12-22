@@ -1,4 +1,4 @@
-import { ActionReducerMapBuilder, PayloadAction } from "@reduxjs/toolkit";
+import { ActionReducerMapBuilder } from "@reduxjs/toolkit";
 import { ApiError } from "@/shared/types/api-error/api-error-type";
 import { createApiError } from "@/shared/lib/api-error";
 import {
@@ -8,20 +8,24 @@ import {
     updateFacilityExpense,
 } from "@/modules/facility-expense/model/facility-expense-thunks";
 import { FacilityExpenseState } from "@/modules/facility-expense/model/facility-expense-slice";
-import { FacilityExpense } from "@/modules/facility-expense/types/facility-expense";
 
 export const facilityExpenseExtraReducers = (builder: ActionReducerMapBuilder<FacilityExpenseState>) => {
     builder
-        .addCase(getAllFacilityExpenses.pending, (state) => {
+        .addCase(getAllFacilityExpenses.pending, (state, action) => {
             state.loading = true;
             state.error = null;
             state.data = [];
+            state.coffeeShopId = action.meta.arg;
         })
-        .addCase(getAllFacilityExpenses.fulfilled, (state, action: PayloadAction<FacilityExpense[]>) => {
+        .addCase(getAllFacilityExpenses.fulfilled, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.data = action.payload;
             state.loading = false;
         })
         .addCase(getAllFacilityExpenses.rejected, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.loading = false;
             const error = action.payload as ApiError | undefined;
             state.error = error ? createApiError(error.statusCode, error.message) : null;

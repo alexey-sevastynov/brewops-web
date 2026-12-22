@@ -4,8 +4,10 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { convertToApiError } from "@/shared/lib/api-error";
+import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { OwnerWithdrawal } from "@/modules/owner-withdrawal/types/owner-withdrawal";
+import type { RootState } from "@/store";
 
 type CreateOwnerWithdrawalDto = Omit<OwnerWithdrawal, "_id">;
 
@@ -24,12 +26,23 @@ interface DeleteOwnerWithdrawalPayload extends WithCoffeeShopId {
 export const getAllOwnerWithdrawals = createAsyncThunk<
     OwnerWithdrawal[],
     string,
-    { rejectValue: AxiosError }
->("allOwnerWithdrawals", async (coffeeShopId) => {
-    const withdrawals = await getAll<OwnerWithdrawal>(apiEndpointNames.ownerWithdrawals(coffeeShopId));
+    { rejectValue: AxiosError; state: Pick<RootState, "ownerWithdrawal"> }
+>(
+    "allOwnerWithdrawals",
+    async (coffeeShopId) => {
+        const endpoint = apiEndpointNames.ownerWithdrawals(coffeeShopId);
 
-    return withdrawals;
-});
+        return trackListRequest(endpoint, () => getAll<OwnerWithdrawal>(endpoint));
+    },
+    {
+        condition: (coffeeShopId, { getState }) =>
+            shouldFetchList({
+                state: getState().ownerWithdrawal,
+                key: apiEndpointNames.ownerWithdrawals(coffeeShopId),
+                coffeeShopId,
+            }),
+    },
+);
 
 export const createOwnerWithdrawal = createAsyncThunk<
     OwnerWithdrawal,

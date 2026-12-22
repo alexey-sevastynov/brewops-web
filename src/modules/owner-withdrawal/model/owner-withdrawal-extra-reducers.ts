@@ -1,4 +1,4 @@
-import { ActionReducerMapBuilder, PayloadAction } from "@reduxjs/toolkit";
+import { ActionReducerMapBuilder } from "@reduxjs/toolkit";
 import { ApiError } from "@/shared/types/api-error/api-error-type";
 import { createApiError } from "@/shared/lib/api-error";
 import { OwnerWithdrawalState } from "@/modules/owner-withdrawal/model/owner-withdrawal-slice";
@@ -8,20 +8,24 @@ import {
     getAllOwnerWithdrawals,
     updateOwnerWithdrawal,
 } from "@/modules/owner-withdrawal/model/owner-withdrawal-thunks";
-import { OwnerWithdrawal } from "@/modules/owner-withdrawal/types/owner-withdrawal";
 
 export const ownerWithdrawalExtraReducers = (builder: ActionReducerMapBuilder<OwnerWithdrawalState>) => {
     builder
-        .addCase(getAllOwnerWithdrawals.pending, (state) => {
+        .addCase(getAllOwnerWithdrawals.pending, (state, action) => {
             state.loading = true;
             state.error = null;
             state.data = [];
+            state.coffeeShopId = action.meta.arg;
         })
-        .addCase(getAllOwnerWithdrawals.fulfilled, (state, action: PayloadAction<OwnerWithdrawal[]>) => {
+        .addCase(getAllOwnerWithdrawals.fulfilled, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.data = action.payload;
             state.loading = false;
         })
         .addCase(getAllOwnerWithdrawals.rejected, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.loading = false;
             const error = action.payload as ApiError | undefined;
             state.error = error ? createApiError(error.statusCode, error.message) : null;

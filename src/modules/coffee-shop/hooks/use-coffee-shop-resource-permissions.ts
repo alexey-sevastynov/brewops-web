@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { ResourceName } from "@/shared/constants/resource-names";
 import { permissionActions } from "@/shared/enums/permission-action";
@@ -11,15 +12,29 @@ import {
 import { CoffeeShopResourcePermissions } from "@/modules/coffee-shop/types/сoffee-shop-resource-permissions";
 import { withMandatoryReadPermissions } from "@/modules/workspace/constants/default-permissions";
 
+const noPermissions: CoffeeShopResourcePermissions = {
+    canRead: false,
+    canWrite: false,
+    canDelete: false,
+    isOwnerOrAdmin: false,
+};
+
+const ownerOrAdminPermissions: CoffeeShopResourcePermissions = {
+    canRead: true,
+    canWrite: true,
+    canDelete: true,
+    isOwnerOrAdmin: true,
+};
+
 export function useCoffeeShopResourcePermissions(coffeeShopId: string, resourceKey: ResourceName) {
     const coffeeShop = useAppSelector((state) => selectCoffeeShopById(state, coffeeShopId));
     const shopWorkspace = useAppSelector((state) => selectWorkspaceByCoffeeShopId(state, coffeeShopId));
 
-    if (!coffeeShop) return getNoPermissions();
+    return useMemo(() => {
+        if (!coffeeShop) return noPermissions;
 
-    const permissions = getCoffeeShopPermissions(coffeeShop, resourceKey, shopWorkspace);
-
-    return permissions;
+        return getCoffeeShopPermissions(coffeeShop, resourceKey, shopWorkspace);
+    }, [coffeeShop, resourceKey, shopWorkspace]);
 }
 
 function isWorkspaceOwnerOrAdmin(workspace?: Workspace) {
@@ -58,25 +73,7 @@ function getPermissionResult(permissions: string[], resourceKey: ResourceName) {
 }
 
 function getOwnerOrAdminPermissions() {
-    const coffeeShopResourcePermissions: CoffeeShopResourcePermissions = {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-        isOwnerOrAdmin: true,
-    };
-
-    return coffeeShopResourcePermissions;
-}
-
-function getNoPermissions() {
-    const coffeeShopResourcePermissions: CoffeeShopResourcePermissions = {
-        canRead: false,
-        canWrite: false,
-        canDelete: false,
-        isOwnerOrAdmin: false,
-    };
-
-    return coffeeShopResourcePermissions;
+    return ownerOrAdminPermissions;
 }
 
 function getCoffeeShopPermissions(coffeeShop: CoffeeShop, resourceKey: ResourceName, workspace?: Workspace) {

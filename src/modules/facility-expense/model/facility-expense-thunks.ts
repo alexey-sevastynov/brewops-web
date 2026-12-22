@@ -3,8 +3,10 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { convertToApiError } from "@/shared/lib/api-error";
+import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { FacilityExpense } from "@/modules/facility-expense/types/facility-expense";
+import type { RootState } from "@/store";
 
 type CreateFacilityExpenseDto = Omit<FacilityExpense, "_id">;
 
@@ -26,12 +28,23 @@ interface DeleteFacilityExpensePayload {
 export const getAllFacilityExpenses = createAsyncThunk<
     FacilityExpense[],
     string,
-    { rejectValue: AxiosError }
->("allFacilityExpenses", async (coffeeShopId) => {
-    const allExpenses = await getAll<FacilityExpense>(apiEndpointNames.facilityExpenses(coffeeShopId));
+    { rejectValue: AxiosError; state: Pick<RootState, "facilityExpense"> }
+>(
+    "allFacilityExpenses",
+    async (coffeeShopId) => {
+        const endpoint = apiEndpointNames.facilityExpenses(coffeeShopId);
 
-    return allExpenses;
-});
+        return trackListRequest(endpoint, () => getAll<FacilityExpense>(endpoint));
+    },
+    {
+        condition: (coffeeShopId, { getState }) =>
+            shouldFetchList({
+                state: getState().facilityExpense,
+                key: apiEndpointNames.facilityExpenses(coffeeShopId),
+                coffeeShopId,
+            }),
+    },
+);
 
 export const createFacilityExpense = createAsyncThunk<
     FacilityExpense,

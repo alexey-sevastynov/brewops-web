@@ -54,7 +54,7 @@ export function UserSettings() {
                 replaceRoute(router, routeKeys.signIn);
             }}
             deleteConfirmDescription="Ви дійсно хочете видалити свій акаунт? Цю дію неможливо скасувати."
-            createActionsColumn={(onDelete, onEdit) => createUserActionsColumn(onDelete, onEdit)}
+            createActionsColumn={createUserActionsColumn}
             showPagination={false}
             showExport={false}
             showFilters={false}

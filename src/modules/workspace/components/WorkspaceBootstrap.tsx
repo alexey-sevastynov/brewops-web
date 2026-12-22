@@ -13,7 +13,6 @@ import { getWorkspaces } from "@/modules/workspace/model/workspace-thunks";
 const statusMessages = {
     workspaces: "Синхронізуємо робочі простори…",
     coffeeShops: "Готуємо меню дня…",
-    ready: "Майже готово…",
 };
 
 export function WorkspaceBootstrap({ children }: { children: React.ReactNode }) {
@@ -32,10 +31,11 @@ export function WorkspaceBootstrap({ children }: { children: React.ReactNode }) 
         const bootstrap = async () => {
             try {
                 setProgress(18);
+
                 const workspaces = await dispatch(getWorkspaces()).unwrap();
                 const workspaceId = workspaces[0]?._id ?? null;
 
-                if (!workspaceId || workspaces.length === 0) {
+                if (!workspaceId) {
                     dispatch(signOut());
                     clearAuthCookies();
                     window.location.href = routeKeys.signIn;
@@ -44,14 +44,11 @@ export function WorkspaceBootstrap({ children }: { children: React.ReactNode }) 
 
                 dispatch(setSelectedWorkspaceId(workspaceId));
                 setProgress(52);
-
                 setStatus(statusMessages.coffeeShops);
 
                 await dispatch(getCoffeeShops(workspaceId)).unwrap();
 
-                setStatus(statusMessages.ready);
-                setProgress(100);
-                window.setTimeout(() => setIsReady(true), 350);
+                setIsReady(true);
             } catch {
                 dispatch(signOut());
                 clearAuthCookies();
@@ -62,7 +59,10 @@ export function WorkspaceBootstrap({ children }: { children: React.ReactNode }) 
         void bootstrap();
     }, [dispatch]);
 
-    if (isReady) return children;
-
-    return <WorkspaceLoader progress={progress} status={status} />;
+    return (
+        <>
+            {children}
+            {!isReady && <WorkspaceLoader progress={progress} status={status} />}
+        </>
+    );
 }

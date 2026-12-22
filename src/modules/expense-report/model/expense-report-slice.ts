@@ -5,12 +5,14 @@ import { ExpenseReport } from "@/modules/expense-report/types/expense-report";
 
 export interface ExpenseReportState {
     data: ExpenseReport[];
+    coffeeShopId: string | null;
     loading: boolean;
     error: ApiError | null;
 }
 
 const initialState: ExpenseReportState = {
     data: [],
+    coffeeShopId: null,
     loading: false,
     error: null,
 };

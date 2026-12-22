@@ -4,8 +4,6 @@ import { Button } from "@/shared/ui/button/Button";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 import { iconColors } from "@/shared/ui/icon/icon-color";
 import { buttonVariantKeys } from "@/shared/ui/button/button-variant-keys";
-import { exportTableToExcel } from "@/shared/lib/react-table/export/export-table-to-excel";
-import { exportTableToJson } from "@/shared/lib/react-table/export/export-table-to-json";
 import { defaultExcludedExportColumns } from "@/shared/lib/react-table/export/table-export-data";
 import {
     defaultTableExportFormats,
@@ -30,6 +28,27 @@ export function TableExportDropdown<TData>({
     const fileName = getExportFileName(reactTable);
     const sheetName = getExportSheetName(reactTable);
 
+    const handleExcelExport = () => {
+        void import("@/shared/lib/react-table/export/export-table-to-excel").then(({ exportTableToExcel }) =>
+            exportTableToExcel({
+                table: reactTable,
+                fileName,
+                sheetName,
+                excludedColumns: defaultExcludedExportColumns,
+            }),
+        );
+    };
+
+    const handleJsonExport = () => {
+        void import("@/shared/lib/react-table/export/export-table-to-json").then(({ exportTableToJson }) =>
+            exportTableToJson({
+                table: reactTable,
+                fileName,
+                excludedColumns: defaultExcludedExportColumns,
+            }),
+        );
+    };
+
     return (
         <Dropdown>
             <DropdownTrigger>
@@ -42,31 +61,10 @@ export function TableExportDropdown<TData>({
             </DropdownTrigger>
             <DropdownContent>
                 {exportFormats.includes(tableExportFormats.excel) && (
-                    <DropdownItem
-                        onSelect={() => {
-                            exportTableToExcel({
-                                table: reactTable,
-                                fileName,
-                                sheetName,
-                                excludedColumns: defaultExcludedExportColumns,
-                            });
-                        }}
-                    >
-                        Експорт в Excel
-                    </DropdownItem>
+                    <DropdownItem onSelect={handleExcelExport}>Експорт в Excel</DropdownItem>
                 )}
                 {exportFormats.includes(tableExportFormats.json) && (
-                    <DropdownItem
-                        onSelect={() => {
-                            exportTableToJson({
-                                table: reactTable,
-                                fileName,
-                                excludedColumns: defaultExcludedExportColumns,
-                            });
-                        }}
-                    >
-                        Експорт в JSON
-                    </DropdownItem>
+                    <DropdownItem onSelect={handleJsonExport}>Експорт в JSON</DropdownItem>
                 )}
             </DropdownContent>
         </Dropdown>

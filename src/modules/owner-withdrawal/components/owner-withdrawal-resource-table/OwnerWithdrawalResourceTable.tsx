@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { getTodayDate } from "@/shared/utils/date";
 import { routeLabels } from "@/shared/constants/route-labels";
 import { resourceNames } from "@/shared/constants/resource-names";
@@ -38,6 +38,15 @@ export function OwnerWithdrawalResourceTable({ coffeeShopId }: WithCoffeeShopId)
         dispatch(getAllOwnerWithdrawals(coffeeShopId));
     }, [dispatch, coffeeShopId]);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<OwnerWithdrawal>>(
+        (onDelete, onEdit) =>
+            createOwnerWithdrawalActionsColumn(onDelete, onEdit, {
+                canWrite: coffeeShopResourcePermissions.canWrite,
+                canDelete: coffeeShopResourcePermissions.canDelete,
+            }),
+        [coffeeShopResourcePermissions],
+    );
+
     return (
         <ResourceTable<OwnerWithdrawal>
             title={routeLabels.ownerWithdrawals}
@@ -47,11 +56,7 @@ export function OwnerWithdrawalResourceTable({ coffeeShopId }: WithCoffeeShopId)
             formFields={ownerWithdrawalFormFields}
             createActionsColumn={
                 canManageCoffeeShopResource(coffeeShopResourcePermissions)
-                    ? (onDelete, onEdit) =>
-                          createOwnerWithdrawalActionsColumn(onDelete, onEdit, {
-                              canWrite: coffeeShopResourcePermissions.canWrite,
-                              canDelete: coffeeShopResourcePermissions.canDelete,
-                          })
+                    ? createActionsColumn
                     : undefined
             }
             addButtonLabel={coffeeShopResourcePermissions.canWrite ? "Додати виведення" : undefined}

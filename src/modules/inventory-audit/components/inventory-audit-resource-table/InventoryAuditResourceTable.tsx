@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { resourceNames } from "@/shared/constants/resource-names";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
@@ -34,6 +34,15 @@ export function InventoryAuditResourceTable({ coffeeShopId }: WithCoffeeShopId) 
         dispatch(getAllInventoryAudits(coffeeShopId));
     }, [dispatch, coffeeShopId]);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<InventoryAudit>>(
+        (onDelete, onEdit) =>
+            createInventoryAuditActionsColumn(onDelete, onEdit, {
+                canWrite: coffeeShopResourcePermissions.canWrite,
+                canDelete: coffeeShopResourcePermissions.canDelete,
+            }),
+        [coffeeShopResourcePermissions],
+    );
+
     return (
         <ResourceTable<InventoryAudit>
             title="Аудит інвентаризації"
@@ -43,11 +52,7 @@ export function InventoryAuditResourceTable({ coffeeShopId }: WithCoffeeShopId) 
             formFields={inventoryAuditFormFields}
             createActionsColumn={
                 canManageCoffeeShopResource(coffeeShopResourcePermissions)
-                    ? (onDelete, onEdit) =>
-                          createInventoryAuditActionsColumn(onDelete, onEdit, {
-                              canWrite: coffeeShopResourcePermissions.canWrite,
-                              canDelete: coffeeShopResourcePermissions.canDelete,
-                          })
+                    ? createActionsColumn
                     : undefined
             }
             addButtonLabel={coffeeShopResourcePermissions.canWrite ? "Додати аудит" : undefined}

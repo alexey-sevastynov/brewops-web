@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
     ColumnFiltersState,
     OnChangeFn,
@@ -59,15 +59,13 @@ export function useResourceTable<T>({ initialPageSize = defaultTablePageSize }: 
         setPagination((previous) => resolveUpdater(updater, previous));
     }, []);
 
-    return {
-        tableState: { ...tableViewState, pagination },
-        tableViewState,
-        setTableViewState,
-        setSorting,
-        setColumnFilters,
-        setColumnVisibility,
-        setPagination: setTablePagination,
-        crud: {
+    const tableState = useMemo(
+        () => ({ ...tableViewState, pagination }),
+        [tableViewState, pagination],
+    );
+
+    const crud = useMemo(
+        () => ({
             editingItem,
             setEditingItem,
             deletingItemId,
@@ -80,6 +78,18 @@ export function useResourceTable<T>({ initialPageSize = defaultTablePageSize }: 
             setIsUpdating,
             isDeleting,
             setIsDeleting,
-        },
+        }),
+        [editingItem, deletingItemId, isDeleteModalOpen, isCreating, isUpdating, isDeleting],
+    );
+
+    return {
+        tableState,
+        tableViewState,
+        setTableViewState,
+        setSorting,
+        setColumnFilters,
+        setColumnVisibility,
+        setPagination: setTablePagination,
+        crud,
     };
 }

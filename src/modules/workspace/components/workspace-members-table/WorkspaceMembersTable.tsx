@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
 import { Button } from "@/shared/ui/button/Button";
 import { buttonVariantKeys } from "@/shared/ui/button/button-variant-keys";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { VoidFunc } from "@/shared/types/getter-setter-functions";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
 import {
@@ -52,6 +52,19 @@ export function WorkspaceMembersTable() {
 
     const workspaceMembersState = useWorkspaceMembersState(workspaceId);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<WorkspaceMember>>(
+        (onDelete) =>
+            createWorkspaceMemberActionsColumn(
+                onDelete,
+                (member) => {
+                    setEditingMember(member);
+                    setIsEditOpen(true);
+                },
+                { currentUserId, currentUserName, isOwner },
+            ),
+        [currentUserId, currentUserName, isOwner],
+    );
+
     if (!workspaceId) return null;
 
     return (
@@ -70,19 +83,7 @@ export function WorkspaceMembersTable() {
                 }
                 deleteConfirmDescription={`Ви впевнені, що хочете вилучити цього учасника з команди? 
                     Його доступ до робочого простору буде закрито.`}
-                createActionsColumn={
-                    canManageMembers
-                        ? (onDelete) =>
-                              createWorkspaceMemberActionsColumn(
-                                  onDelete,
-                                  (member) => {
-                                      setEditingMember(member);
-                                      setIsEditOpen(true);
-                                  },
-                                  { currentUserId, currentUserName, isOwner },
-                              )
-                        : undefined
-                }
+                createActionsColumn={canManageMembers ? createActionsColumn : undefined}
                 showPagination={false}
                 showExport={false}
                 showFilters={false}
@@ -154,16 +155,17 @@ function WorkspaceMembersModals({
 function useWorkspaceMembersState(workspaceId: string | null) {
     const dispatch = useAppDispatch();
     const coffeeShops = useAppSelector((state) => state.coffeeShop.coffeeShops);
+    const requestedWorkspaceId = useAppSelector((state) => state.coffeeShop.requestedWorkspaceId);
 
     useEffect(() => {
         if (!workspaceId) return;
 
         dispatch(getWorkspaceMembers(workspaceId));
 
-        if (coffeeShops.length === 0) {
+        if (coffeeShops.length === 0 && requestedWorkspaceId !== workspaceId) {
             dispatch(getCoffeeShops(workspaceId));
         }
-    }, [dispatch, workspaceId, coffeeShops.length]);
+    }, [dispatch, workspaceId, coffeeShops.length, requestedWorkspaceId]);
 
     const workspaceShops = useMemo(
         () => coffeeShops.filter((shop) => String(shop.workspaceId) === String(workspaceId)),

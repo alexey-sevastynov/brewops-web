@@ -11,19 +11,22 @@ import {
 
 export const dailyReportExtraReducers = (builder: ActionReducerMapBuilder<DailyReportState>) => {
     builder
-        .addCase(getAllDailyReports.pending, (state) => {
+        .addCase(getAllDailyReports.pending, (state, action) => {
             state.loading = true;
             state.error = null;
             state.data = [];
+            state.coffeeShopId = action.meta.arg;
         })
         .addCase(getAllDailyReports.fulfilled, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.data = action.payload;
-            state.coffeeShopId = action.meta.arg;
             state.loading = false;
         })
         .addCase(getAllDailyReports.rejected, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.loading = false;
-            state.coffeeShopId = action.meta.arg;
             const error = action.payload as ApiError | undefined;
             state.error = error ? createApiError(error.statusCode, error.message) : null;
         })

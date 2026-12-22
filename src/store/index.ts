@@ -1,5 +1,5 @@
-import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "@/modules/auth/model/slice";
+import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
+import authReducer, { signOut } from "@/modules/auth/model/slice";
 import employeeReducer from "@/modules/employee/model/employee-slice";
 import dailyReportReducer from "@/modules/daily-report/model/daily-report-slice";
 import expenseReportReducer from "@/modules/expense-report/model/expense-report-slice";
@@ -14,6 +14,16 @@ import workspaceReducer from "@/modules/workspace/model/workspace-slice";
 import coffeeShopReducer from "@/modules/coffee-shop/model/coffee-shop-slice";
 import userReducer from "@/modules/user/model/user-slice";
 import { toastMiddleware } from "@/toast-middleware";
+import { clearListCache } from "@/shared/lib/redux/request-cache";
+
+const requestCacheListener = createListenerMiddleware();
+
+requestCacheListener.startListening({
+    actionCreator: signOut,
+    effect: () => {
+        clearListCache();
+    },
+});
 
 export const store = configureStore({
     reducer: {
@@ -35,7 +45,9 @@ export const store = configureStore({
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({
             serializableCheck: false,
-        }).concat(toastMiddleware),
+        })
+            .prepend(requestCacheListener.middleware)
+            .concat(toastMiddleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

@@ -5,12 +5,14 @@ import { ownerWithdrawalExtraReducers } from "@/modules/owner-withdrawal/model/o
 
 export interface OwnerWithdrawalState {
     data: OwnerWithdrawal[];
+    coffeeShopId: string | null;
     loading: boolean;
     error: ApiError | null;
 }
 
 const initialState: OwnerWithdrawalState = {
     data: [],
+    coffeeShopId: null,
     loading: false,
     error: null,
 };

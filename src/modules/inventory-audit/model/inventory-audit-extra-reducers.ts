@@ -1,4 +1,4 @@
-import { ActionReducerMapBuilder, PayloadAction } from "@reduxjs/toolkit";
+import { ActionReducerMapBuilder } from "@reduxjs/toolkit";
 import { ApiError } from "@/shared/types/api-error/api-error-type";
 import { createApiError } from "@/shared/lib/api-error";
 import { InventoryAuditState } from "@/modules/inventory-audit/model/inventory-audit-slice";
@@ -8,20 +8,24 @@ import {
     getAllInventoryAudits,
     updateInventoryAudit,
 } from "@/modules/inventory-audit/model/inventory-audit-thunks";
-import { InventoryAudit } from "@/modules/inventory-audit/types/inventory-audit";
 
 export const inventoryAuditExtraReducers = (builder: ActionReducerMapBuilder<InventoryAuditState>) => {
     builder
-        .addCase(getAllInventoryAudits.pending, (state) => {
+        .addCase(getAllInventoryAudits.pending, (state, action) => {
             state.loading = true;
             state.error = null;
             state.data = [];
+            state.coffeeShopId = action.meta.arg;
         })
-        .addCase(getAllInventoryAudits.fulfilled, (state, action: PayloadAction<InventoryAudit[]>) => {
+        .addCase(getAllInventoryAudits.fulfilled, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.data = action.payload;
             state.loading = false;
         })
         .addCase(getAllInventoryAudits.rejected, (state, action) => {
+            if (state.coffeeShopId !== action.meta.arg) return;
+
             state.loading = false;
             const error = action.payload as ApiError | undefined;
             state.error = error ? createApiError(error.statusCode, error.message) : null;

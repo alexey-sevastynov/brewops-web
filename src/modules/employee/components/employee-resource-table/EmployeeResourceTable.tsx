@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { getTodayDate } from "@/shared/utils/date";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { routeLabels } from "@/shared/constants/route-labels";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
@@ -34,6 +34,15 @@ export function EmployeeResourceTable({ coffeeShopId }: WithCoffeeShopId) {
         dispatch(getAllEmployees(coffeeShopId));
     }, [dispatch, coffeeShopId]);
 
+    const createActionsColumn = useCallback<CreateActionsColumn<Employee>>(
+        (onDelete, onEdit) =>
+            createEmployeeActionsColumn(onDelete, onEdit, {
+                canWrite: coffeeShopResourcePermissions.canWrite,
+                canDelete: coffeeShopResourcePermissions.canDelete,
+            }),
+        [coffeeShopResourcePermissions],
+    );
+
     return (
         <ResourceTable<Employee>
             title={routeLabels.employees}
@@ -43,11 +52,7 @@ export function EmployeeResourceTable({ coffeeShopId }: WithCoffeeShopId) {
             formFields={employeeFormFields}
             createActionsColumn={
                 canManageCoffeeShopResource(coffeeShopResourcePermissions)
-                    ? (onDelete, onEdit) =>
-                          createEmployeeActionsColumn(onDelete, onEdit, {
-                              canWrite: coffeeShopResourcePermissions.canWrite,
-                              canDelete: coffeeShopResourcePermissions.canDelete,
-                          })
+                    ? createActionsColumn
                     : undefined
             }
             defaultValues={{ employmentStartDate: getTodayDate() }}

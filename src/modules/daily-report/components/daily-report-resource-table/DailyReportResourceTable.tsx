@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { useAppDispatch } from "@/shared/lib/redux/hooks/use-app-dispatch";
 import { useAppSelector } from "@/shared/lib/redux/hooks/use-app-selector";
-import { ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
+import { CreateActionsColumn, ResourceTable } from "@/shared/ui/resource-table/ResourceTable";
 import { Button } from "@/shared/ui/button/Button";
 import { iconNames } from "@/shared/ui/icon/icon-name";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
@@ -24,20 +24,20 @@ function useDailyReportTableModals() {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewingReport, setPreviewingReport] = useState<DailyReport | undefined>(undefined);
 
-    const handleCreateClick = () => {
+    const handleCreateClick = useCallback(() => {
         setEditingReport(undefined);
         setIsModalOpen(true);
-    };
+    }, []);
 
-    const handleEditClick = (report: DailyReport) => {
+    const handleEditClick = useCallback((report: DailyReport) => {
         setEditingReport(report);
         setIsModalOpen(true);
-    };
+    }, []);
 
-    const handlePreviewClick = (report: DailyReport) => {
+    const handlePreviewClick = useCallback((report: DailyReport) => {
         setPreviewingReport(report);
         setIsPreviewOpen(true);
-    };
+    }, []);
 
     return {
         isModalOpen,
@@ -67,6 +67,15 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
         [modals.handlePreviewClick],
     );
 
+    const createActionsColumn = useCallback<CreateActionsColumn<DailyReport>>(
+        (onDelete) =>
+            createDailyReportActionsColumn(onDelete, modals.handleEditClick, {
+                canWrite: coffeeShopResourcePermissions.canWrite,
+                canDelete: coffeeShopResourcePermissions.canDelete,
+            }),
+        [coffeeShopResourcePermissions, modals.handleEditClick],
+    );
+
     useEffect(() => {
         dispatch(getAllDailyReports(coffeeShopId));
     }, [dispatch, coffeeShopId]);
@@ -82,11 +91,7 @@ export function DailyReportResourceTable({ coffeeShopId }: WithCoffeeShopId) {
                 columns={columns}
                 createActionsColumn={
                     canManageCoffeeShopResource(coffeeShopResourcePermissions)
-                        ? (onDelete) =>
-                              createDailyReportActionsColumn(onDelete, modals.handleEditClick, {
-                                  canWrite: coffeeShopResourcePermissions.canWrite,
-                                  canDelete: coffeeShopResourcePermissions.canDelete,
-                              })
+                        ? createActionsColumn
                         : undefined
                 }
                 onDelete={

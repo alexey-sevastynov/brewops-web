@@ -5,12 +5,14 @@ import { inventoryAuditExtraReducers } from "@/modules/inventory-audit/model/inv
 
 export interface InventoryAuditState {
     data: InventoryAudit[];
+    coffeeShopId: string | null;
     loading: boolean;
     error: ApiError | null;
 }
 
 const initialState: InventoryAuditState = {
     data: [],
+    coffeeShopId: null,
     loading: false,
     error: null,
 };

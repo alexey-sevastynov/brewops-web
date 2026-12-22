@@ -4,9 +4,11 @@ import { apiClient } from "@/shared/lib/axios";
 import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
+import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
+import type { RootState } from "@/store";
 
 type CreateDailyReportDto = Omit<DailyReport, "_id">;
 
@@ -37,12 +39,24 @@ interface FetchKavappSyncPayload extends WithCoffeeShopId {
     date: string;
 }
 
-export const getAllDailyReports = createAsyncThunk<DailyReport[], string, { rejectValue: AxiosError }>(
+export const getAllDailyReports = createAsyncThunk<
+    DailyReport[],
+    string,
+    { rejectValue: AxiosError; state: Pick<RootState, "dailyReport"> }
+>(
     "allDailyReports",
     async (coffeeShopId) => {
-        const allDailyReports = await getAll<DailyReport>(apiEndpointNames.dailyReports(coffeeShopId));
+        const endpoint = apiEndpointNames.dailyReports(coffeeShopId);
 
-        return allDailyReports;
+        return trackListRequest(endpoint, () => getAll<DailyReport>(endpoint));
+    },
+    {
+        condition: (coffeeShopId, { getState }) =>
+            shouldFetchList({
+                state: getState().dailyReport,
+                key: apiEndpointNames.dailyReports(coffeeShopId),
+                coffeeShopId,
+            }),
     },
 );
 
