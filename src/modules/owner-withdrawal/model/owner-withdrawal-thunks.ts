@@ -5,11 +5,24 @@ import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
+import { pickDefined } from "@/shared/utils/pick-defined";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { OwnerWithdrawal } from "@/modules/owner-withdrawal/types/owner-withdrawal";
 import type { RootState } from "@/store";
 
-type CreateOwnerWithdrawalDto = Omit<OwnerWithdrawal, "_id">;
+type CreateOwnerWithdrawalDto = Pick<OwnerWithdrawal, "withdrawalDate" | "amount" | "description">;
+
+const ownerWithdrawalEditableFields = [
+    "withdrawalDate",
+    "amount",
+    "description",
+] as const satisfies readonly (keyof CreateOwnerWithdrawalDto)[];
+
+function toOwnerWithdrawalPayload(
+    withdrawal: OwnerWithdrawal | CreateOwnerWithdrawalDto,
+): CreateOwnerWithdrawalDto {
+    return pickDefined(withdrawal, ownerWithdrawalEditableFields);
+}
 
 interface CreateOwnerWithdrawalPayload extends WithCoffeeShopId {
     withdrawal: CreateOwnerWithdrawalDto;
@@ -52,7 +65,7 @@ export const createOwnerWithdrawal = createAsyncThunk<
     try {
         const response = await createOne<CreateOwnerWithdrawalDto, OwnerWithdrawal>(
             apiEndpointNames.ownerWithdrawals(coffeeShopId),
-            withdrawal,
+            toOwnerWithdrawalPayload(withdrawal),
         );
 
         return response;
@@ -67,10 +80,10 @@ export const updateOwnerWithdrawal = createAsyncThunk<
     WithRejectValue
 >("updateOwnerWithdrawal", async ({ coffeeShopId, withdrawal }, { rejectWithValue }) => {
     try {
-        const response = await updateOne<OwnerWithdrawal, OwnerWithdrawal>(
+        const response = await updateOne<CreateOwnerWithdrawalDto, OwnerWithdrawal>(
             apiEndpointNames.ownerWithdrawals(coffeeShopId),
             withdrawal._id,
-            withdrawal,
+            toOwnerWithdrawalPayload(withdrawal),
         );
 
         return response;

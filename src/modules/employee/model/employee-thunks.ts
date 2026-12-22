@@ -4,12 +4,38 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
+import { pickDefined } from "@/shared/utils/pick-defined";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { Employee } from "@/modules/employee/types/employee";
 import type { RootState } from "@/store";
 
-type CreateEmployeeDto = Omit<Employee, "_id">;
+type CreateEmployeeDto = Pick<
+    Employee,
+    | "name"
+    | "position"
+    | "fixedSalary"
+    | "isActive"
+    | "phone"
+    | "birthDate"
+    | "employmentStartDate"
+    | "employmentEndDate"
+>;
+
+const employeeEditableFields = [
+    "name",
+    "position",
+    "fixedSalary",
+    "isActive",
+    "phone",
+    "birthDate",
+    "employmentStartDate",
+    "employmentEndDate",
+] as const satisfies readonly (keyof CreateEmployeeDto)[];
+
+function toEmployeePayload(employee: Employee | CreateEmployeeDto): CreateEmployeeDto {
+    return pickDefined(employee, employeeEditableFields);
+}
 
 interface CreateEmployeePayload extends WithCoffeeShopId {
     employee: CreateEmployeeDto;
@@ -50,7 +76,7 @@ export const createEmployee = createAsyncThunk<Employee, CreateEmployeePayload, 
         try {
             const response = await createOne<CreateEmployeeDto, Employee>(
                 apiEndpointNames.employees(coffeeShopId),
-                employee,
+                toEmployeePayload(employee),
             );
 
             return response;
@@ -64,10 +90,10 @@ export const updateEmployee = createAsyncThunk<Employee, UpdateEmployeePayload, 
     "updateEmployee",
     async ({ coffeeShopId, employee }, { rejectWithValue }) => {
         try {
-            const response = await updateOne<Employee, Employee>(
+            const response = await updateOne<CreateEmployeeDto, Employee>(
                 apiEndpointNames.employees(coffeeShopId),
                 employee._id,
-                employee,
+                toEmployeePayload(employee),
             );
 
             return response;

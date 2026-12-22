@@ -4,11 +4,32 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
+import { pickDefined } from "@/shared/utils/pick-defined";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { ExpenseReport } from "@/modules/expense-report/types/expense-report";
 import type { RootState } from "@/store";
 
-type CreateExpenseReportDto = Omit<ExpenseReport, "_id">;
+type CreateExpenseReportDto = Pick<
+    ExpenseReport,
+    "title" | "amount" | "type" | "date" | "validFrom" | "validTo" | "description" | "receiptUrl"
+>;
+
+const expenseReportEditableFields = [
+    "title",
+    "amount",
+    "type",
+    "date",
+    "validFrom",
+    "validTo",
+    "description",
+    "receiptUrl",
+] as const satisfies readonly (keyof CreateExpenseReportDto)[];
+
+function toExpenseReportPayload(
+    expenseReport: ExpenseReport | CreateExpenseReportDto,
+): CreateExpenseReportDto {
+    return pickDefined(expenseReport, expenseReportEditableFields);
+}
 
 interface CreateExpenseReportPayload {
     coffeeShopId: string;
@@ -52,7 +73,7 @@ export const createExpenseReport = createAsyncThunk<
     try {
         const response = await createOne<CreateExpenseReportDto, ExpenseReport>(
             apiEndpointNames.expenseReports(coffeeShopId),
-            expenseReport,
+            toExpenseReportPayload(expenseReport),
         );
 
         return response;
@@ -81,10 +102,10 @@ export const updateExpenseReport = createAsyncThunk<
     WithRejectValue
 >("updateExpenseReport", async ({ coffeeShopId, expenseReport }, { rejectWithValue }) => {
     try {
-        const response = await updateOne<ExpenseReport>(
+        const response = await updateOne<CreateExpenseReportDto, ExpenseReport>(
             apiEndpointNames.expenseReports(coffeeShopId),
             expenseReport._id,
-            expenseReport,
+            toExpenseReportPayload(expenseReport),
         );
 
         return response;

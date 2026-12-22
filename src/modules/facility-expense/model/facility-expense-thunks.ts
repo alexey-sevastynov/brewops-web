@@ -4,11 +4,30 @@ import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
+import { pickDefined } from "@/shared/utils/pick-defined";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { FacilityExpense } from "@/modules/facility-expense/types/facility-expense";
 import type { RootState } from "@/store";
 
-type CreateFacilityExpenseDto = Omit<FacilityExpense, "_id">;
+type CreateFacilityExpenseDto = Pick<
+    FacilityExpense,
+    "title" | "amount" | "date" | "period" | "description" | "receiptUrl"
+>;
+
+const facilityExpenseEditableFields = [
+    "title",
+    "amount",
+    "date",
+    "period",
+    "description",
+    "receiptUrl",
+] as const satisfies readonly (keyof CreateFacilityExpenseDto)[];
+
+function toFacilityExpensePayload(
+    expense: FacilityExpense | CreateFacilityExpenseDto,
+): CreateFacilityExpenseDto {
+    return pickDefined(expense, facilityExpenseEditableFields);
+}
 
 interface CreateFacilityExpensePayload {
     coffeeShopId: string;
@@ -54,7 +73,7 @@ export const createFacilityExpense = createAsyncThunk<
     try {
         const response = await createOne<CreateFacilityExpenseDto, FacilityExpense>(
             apiEndpointNames.facilityExpenses(coffeeShopId),
-            expense,
+            toFacilityExpensePayload(expense),
         );
 
         return response;
@@ -86,10 +105,10 @@ export const updateFacilityExpense = createAsyncThunk<
     WithRejectValue
 >("updateFacilityExpense", async ({ coffeeShopId, expense }, { rejectWithValue }) => {
     try {
-        const response = await updateOne<FacilityExpense>(
+        const response = await updateOne<CreateFacilityExpenseDto, FacilityExpense>(
             apiEndpointNames.facilityExpenses(coffeeShopId),
             expense._id,
-            expense,
+            toFacilityExpensePayload(expense),
         );
 
         return response;

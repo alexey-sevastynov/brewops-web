@@ -5,12 +5,38 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { createOne, deleteOne, getAll, updateOne } from "@/shared/services/crud-service";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { shouldFetchList, trackListRequest } from "@/shared/lib/redux/request-cache";
+import { pickDefined } from "@/shared/utils/pick-defined";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { DailyReport } from "@/modules/daily-report/types/daily-report";
 import { WithCoffeeShopId } from "@/shared/types/with-coffee-shop-id";
 import type { RootState } from "@/store";
 
-type CreateDailyReportDto = Omit<DailyReport, "_id">;
+type CreateDailyReportDto = Pick<
+    DailyReport,
+    | "date"
+    | "cashRevenue"
+    | "terminalRevenue"
+    | "employee"
+    | "costOfGoods"
+    | "productWriteOffs"
+    | "employeeBonus"
+    | "description"
+>;
+
+const dailyReportEditableFields = [
+    "date",
+    "cashRevenue",
+    "terminalRevenue",
+    "employee",
+    "costOfGoods",
+    "productWriteOffs",
+    "employeeBonus",
+    "description",
+] as const satisfies readonly (keyof CreateDailyReportDto)[];
+
+function toDailyReportPayload(dailyReport: DailyReport | CreateDailyReportDto): CreateDailyReportDto {
+    return pickDefined(dailyReport, dailyReportEditableFields);
+}
 
 interface CreateDailyReportPayload extends WithCoffeeShopId {
     dailyReport: CreateDailyReportDto;
@@ -66,7 +92,7 @@ export const createDailyReport = createAsyncThunk<DailyReport, CreateDailyReport
         try {
             const response = await createOne<CreateDailyReportDto, DailyReport>(
                 apiEndpointNames.dailyReports(coffeeShopId),
-                dailyReport,
+                toDailyReportPayload(dailyReport),
             );
 
             return response;
@@ -80,10 +106,10 @@ export const updateDailyReport = createAsyncThunk<DailyReport, UpdateDailyReport
     "updateDailyReport",
     async ({ coffeeShopId, dailyReport }, { rejectWithValue }) => {
         try {
-            const response = await updateOne<DailyReport, DailyReport>(
+            const response = await updateOne<CreateDailyReportDto, DailyReport>(
                 apiEndpointNames.dailyReports(coffeeShopId),
                 dailyReport._id,
-                dailyReport,
+                toDailyReportPayload(dailyReport),
             );
 
             return response;

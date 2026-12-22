@@ -4,6 +4,7 @@ import { apiEndpointNames } from "@/shared/constants/api-endpoint-name";
 import { convertToApiError } from "@/shared/lib/api-error";
 import { WithRejectValue } from "@/modules/auth/types/with-reject-value";
 import { CoffeeShop } from "@/modules/coffee-shop/types/coffee-shop";
+import { pickDefined } from "@/shared/utils/pick-defined";
 
 type CoffeeShopInput = Pick<CoffeeShop, "name"> &
     Partial<
@@ -20,6 +21,23 @@ type CoffeeShopInput = Pick<CoffeeShop, "name"> &
             | "kavappPointId"
         >
     >;
+
+const coffeeShopEditableFields = [
+    "name",
+    "address",
+    "description",
+    "isActive",
+    "workStartDate",
+    "workEndDate",
+    "telegramChatId",
+    "kavappEmail",
+    "kavappPassword",
+    "kavappPointId",
+] as const satisfies readonly (keyof CoffeeShopInput)[];
+
+function toCoffeeShopPayload(coffeeShop: CoffeeShop | CoffeeShopInput) {
+    return pickDefined(coffeeShop, coffeeShopEditableFields);
+}
 
 export const getCoffeeShops = createAsyncThunk<CoffeeShop[], string, WithRejectValue>(
     "coffeeShop/getCoffeeShops",
@@ -40,7 +58,10 @@ export const createCoffeeShop = createAsyncThunk<
     WithRejectValue
 >("coffeeShop/createCoffeeShop", async ({ coffeeShop }, { rejectWithValue }) => {
     try {
-        const { data } = await apiClient.post<CoffeeShop>(apiEndpointNames.coffeeShops, coffeeShop);
+        const { data } = await apiClient.post<CoffeeShop>(
+            apiEndpointNames.coffeeShops,
+            toCoffeeShopPayload(coffeeShop),
+        );
 
         return data;
     } catch (error) {
@@ -56,7 +77,7 @@ export const updateCoffeeShop = createAsyncThunk<
     try {
         const { data } = await apiClient.patch<CoffeeShop>(
             `${apiEndpointNames.coffeeShops}/${coffeeShop._id}`,
-            coffeeShop,
+            toCoffeeShopPayload(coffeeShop),
         );
 
         return data;
