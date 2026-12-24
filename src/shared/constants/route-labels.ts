@@ -11,6 +11,7 @@ export const routeLabels = {
     kavappInventory: "Наявність товару на торговій точці",
     kavappInventoryAlertRules: "Правила сповіщень",
     kavappPrimeCost: "Собівартість позицій",
+    privat24: "Приват24 для бізнесу",
     settings: "Налаштування",
     workspaceSettings: "Робочий простір",
     profileSettings: "Профіль",

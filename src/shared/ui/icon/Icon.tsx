@@ -69,6 +69,7 @@ import {
     Sparkles,
     RotateCcw,
     Send,
+    Landmark,
 } from "lucide-react";
 import { IconColor, iconColors } from "@/shared/ui/icon/icon-color";
 import { IconName, iconNames } from "@/shared/ui/icon/icon-name";
@@ -152,6 +153,7 @@ const iconMap: Record<IconName, ComponentType<IconComponentProps>> = {
     sparkles: Sparkles,
     rotateCcw: RotateCcw,
     send: Send,
+    landmark: Landmark,
 } as const;
 
 interface IconProps {

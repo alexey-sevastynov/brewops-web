@@ -19,6 +19,9 @@ type CoffeeShopInput = Pick<CoffeeShop, "name"> &
             | "kavappEmail"
             | "kavappPassword"
             | "kavappPointId"
+            | "privat24ClientId"
+            | "privat24Token"
+            | "privat24Iban"
         >
     >;
 
@@ -33,16 +36,27 @@ const coffeeShopEditableFields = [
     "kavappEmail",
     "kavappPassword",
     "kavappPointId",
+    "privat24ClientId",
+    "privat24Token",
+    "privat24Iban",
 ] as const satisfies readonly (keyof CoffeeShopInput)[];
 
 function toCoffeeShopPayload(coffeeShop: CoffeeShop | CoffeeShopInput) {
     const payload = pickDefined(coffeeShop, coffeeShopEditableFields);
 
-    // The Kavapp password is write-only: only a newly typed value is sent.
-    // An empty string means "keep the stored password" and is dropped so it
-    // cannot overwrite the secret on the server.
+    // Integration secrets are write-only: only a newly typed value is sent.
+    // Empty strings mean "keep the stored secret" and are dropped so they
+    // cannot overwrite encrypted credentials on the server.
     if (payload.kavappPassword !== undefined && !payload.kavappPassword.trim()) {
         delete payload.kavappPassword;
+    }
+
+    if (payload.privat24ClientId !== undefined && !payload.privat24ClientId.trim()) {
+        delete payload.privat24ClientId;
+    }
+
+    if (payload.privat24Token !== undefined && !payload.privat24Token.trim()) {
+        delete payload.privat24Token;
     }
 
     return payload;

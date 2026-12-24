@@ -8,6 +8,7 @@ export const resourceLabels: Record<ResourceName, string> = {
     [resourceNames.facilityExpenses]: "Комунальні/Аренда",
     [resourceNames.ownerWithdrawals]: "Виведення коштів",
     [resourceNames.kavapp]: "Інтеграція KavApp",
+    [resourceNames.privat24]: "Інтеграція Приват24",
     [resourceNames.statistics]: "Статистика",
     [resourceNames.aiAnalysis]: "AI-аналіз таблиць",
 } as const;

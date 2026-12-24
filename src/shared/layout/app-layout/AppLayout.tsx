@@ -58,6 +58,7 @@ export function AppLayout({ children, userName }: AppLayoutProps) {
                     coffeeShop?.myAccess?.role,
                     coffeeShop?.myAccess?.permissions,
                     isFreePlan,
+                    coffeeShop?.hasPrivat24Integration,
                 )}
                 logoIconName={params.coffeeShopId ? iconNames.coffee : iconNames.hexagon}
             />
@@ -76,9 +77,16 @@ function getSidebarNavigationItems(
     userRole?: WorkspaceRoleKey,
     permissions?: string[],
     isFreePlan?: boolean,
+    hasPrivat24Integration?: boolean,
 ) {
     if (coffeeShopId) {
-        return getCoffeeShopSidebarNavigationItems(coffeeShopId, userRole, permissions, isFreePlan);
+        return getCoffeeShopSidebarNavigationItems(
+            coffeeShopId,
+            userRole,
+            permissions,
+            isFreePlan,
+            hasPrivat24Integration,
+        );
     }
 
     const sidebarNavigationItems: SidebarNavigationItemConfig[] = [
@@ -107,6 +115,7 @@ function getCoffeeShopSidebarNavigationItems(
     userRole?: WorkspaceRoleKey,
     permissions?: string[],
     isFreePlan?: boolean,
+    hasPrivat24Integration?: boolean,
 ) {
     const coffeeShopSidebarNavigationItem: CoffeeShopSidebarNavigationItem[] = [
         {
@@ -171,6 +180,17 @@ function getCoffeeShopSidebarNavigationItems(
                       iconColor: iconColors.destructive,
                       label: routeLabels.kavappPrimeCost,
                       resourceKey: resourceNames.kavapp,
+                  },
+              ]
+            : []),
+        ...(hasPrivat24Integration
+            ? [
+                  {
+                      href: routeKeys.privat24(coffeeShopId),
+                      iconName: iconNames.landmark,
+                      iconColor: iconColors.success,
+                      label: routeLabels.privat24,
+                      resourceKey: resourceNames.privat24,
                   },
               ]
             : []),

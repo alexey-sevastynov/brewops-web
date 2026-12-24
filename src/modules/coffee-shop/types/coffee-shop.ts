@@ -39,5 +39,9 @@ export interface CoffeeShop extends WithObjectId, EntityTimestamps {
     kavappEmail?: string;
     kavappPassword?: string;
     kavappPointId?: string;
+    privat24ClientId?: string;
+    privat24Token?: string;
+    privat24Iban?: string;
+    hasPrivat24Integration?: boolean;
     workspace?: CoffeeShopWorkspaceInfo;
 }

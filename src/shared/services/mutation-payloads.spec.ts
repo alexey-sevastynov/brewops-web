@@ -124,6 +124,51 @@ describe("coffee shop mutation payloads", () => {
     });
 });
 
+describe("coffee shop Privat24 mutation payloads", () => {
+    it("does not send empty Privat24 secrets and strips hasPrivat24Integration flag", async () => {
+        const store = createStore();
+        const coffeeShop = {
+            _id: "shop-1",
+            workspaceId: "workspace-1",
+            name: "Кава",
+            isActive: true,
+            privat24ClientId: "   ",
+            privat24Token: "",
+            privat24Iban: "UA213052990000026007233566001",
+            hasPrivat24Integration: true,
+        } as CoffeeShop;
+
+        await store.dispatch(updateCoffeeShop({ workspaceId: "workspace-1", coffeeShop })).unwrap();
+
+        expect(patchMock).toHaveBeenCalledWith("/coffee-shops/shop-1", {
+            name: "Кава",
+            isActive: true,
+            privat24Iban: "UA213052990000026007233566001",
+        });
+    });
+
+    it("sends newly typed Privat24 credentials on update", async () => {
+        const store = createStore();
+        const coffeeShop = {
+            _id: "shop-1",
+            workspaceId: "workspace-1",
+            name: "Кава",
+            isActive: true,
+            privat24ClientId: "new-client-id",
+            privat24Token: "new-token",
+        } as CoffeeShop;
+
+        await store.dispatch(updateCoffeeShop({ workspaceId: "workspace-1", coffeeShop })).unwrap();
+
+        expect(patchMock).toHaveBeenCalledWith("/coffee-shops/shop-1", {
+            name: "Кава",
+            isActive: true,
+            privat24ClientId: "new-client-id",
+            privat24Token: "new-token",
+        });
+    });
+});
+
 describe("employee and expense report mutation payloads", () => {
     it("strips timestamps from employee payloads", async () => {
         const store = createStore();

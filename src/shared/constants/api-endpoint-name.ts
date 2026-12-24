@@ -21,6 +21,11 @@ export const apiEndpointNames = {
     kavappInventoryAlertRules: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/kavapp/alert-rules`,
     kavappPrimeCost: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/kavapp/prime-cost`,
     kavappPrimeCostSync: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/kavapp/prime-cost/sync`,
+    privat24Status: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/privat24/status`,
+    privat24Overview: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/privat24/overview`,
+    privat24Transactions: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/privat24/transactions`,
+    privat24Balances: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/privat24/balances`,
+    privat24Credentials: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/privat24/credentials`,
     aiTableAnalysis: (coffeeShopId: string) => `/coffee-shops/${coffeeShopId}/ai/table-analysis`,
     aiTableAnalysisStatus: (coffeeShopId: string) =>
         `/coffee-shops/${coffeeShopId}/ai/table-analysis/status`,

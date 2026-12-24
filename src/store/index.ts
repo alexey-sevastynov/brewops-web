@@ -10,6 +10,7 @@ import statisticsReducers from "@/modules/statistics/model/statistics-slice";
 import kavappInventoryReducer from "@/modules/kavapp-inventory/model/kavapp-inventory-slice";
 import kavappPrimeCostReducer from "@/modules/kavapp-prime-cost/model/kavapp-prime-cost-slice";
 import inventoryAlertRuleReducer from "@/modules/kavapp-inventory-alert-rules/model/inventory-alert-rule-slice";
+import privat24Reducer from "@/modules/privat24/model/privat24-slice";
 import workspaceReducer from "@/modules/workspace/model/workspace-slice";
 import coffeeShopReducer from "@/modules/coffee-shop/model/coffee-shop-slice";
 import userReducer from "@/modules/user/model/user-slice";
@@ -38,6 +39,7 @@ export const store = configureStore({
         kavappInventory: kavappInventoryReducer,
         kavappPrimeCost: kavappPrimeCostReducer,
         inventoryAlertRules: inventoryAlertRuleReducer,
+        privat24: privat24Reducer,
         workspace: workspaceReducer,
         coffeeShop: coffeeShopReducer,
         user: userReducer,

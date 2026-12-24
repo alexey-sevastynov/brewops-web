@@ -15,6 +15,7 @@ export const routeKeys = {
     kavappInventoryAlertRules: (coffeeShopId: string) =>
         `/coffee-shop/${coffeeShopId}/kavapp-inventory/alert-rules`,
     kavappPrimeCost: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/kavapp-prime-cost`,
+    privat24: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/privat24`,
     dashboard: (coffeeShopId: string) => `/coffee-shop/${coffeeShopId}/dashboard`,
     settings: "/settings",
     workspaceSettings: "/settings/workspace",

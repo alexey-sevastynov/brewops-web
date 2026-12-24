@@ -79,6 +79,32 @@ export function getCoffeeShopFormFields(isFreePlan = false): ResourceField<Coffe
             disabled: isFreePlan,
             placeholder: proPlaceholder ?? "Наприклад, 123",
         },
+        ...getPrivat24FormFields(),
+    ];
+}
+
+function getPrivat24FormFields(): ResourceField<CoffeeShop>[] {
+    return [
+        {
+            name: coffeeShopProps.privat24ClientId as keyof CoffeeShop,
+            label: coffeeShopLabels.privat24ClientId,
+            type: resourceFieldTypes.password,
+            placeholder: "Новий Client ID (залиште порожнім, щоб не змінювати)",
+            writeOnly: true,
+        },
+        {
+            name: coffeeShopProps.privat24Token as keyof CoffeeShop,
+            label: coffeeShopLabels.privat24Token,
+            type: resourceFieldTypes.password,
+            placeholder: "Новий Token (залиште порожнім, щоб не змінювати)",
+            writeOnly: true,
+        },
+        {
+            name: coffeeShopProps.privat24Iban as keyof CoffeeShop,
+            label: coffeeShopLabels.privat24Iban,
+            type: resourceFieldTypes.text,
+            placeholder: "UA213052990000026007233566001",
+        },
     ];
 }
 
